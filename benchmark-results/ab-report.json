@@ -1,0 +1,200 @@
+{
+  "samples": 2000,
+  "seed": 17,
+  "dag_baseline": {
+    "precision": 1.0,
+    "recall": 0.3333333333333333,
+    "f1": 0.5,
+    "tp": 500,
+    "fp": 0,
+    "tn": 500,
+    "fn": 1000,
+    "avg_ms": 0.00072169,
+    "p95_ms": 0.001082,
+    "p99_ms": 0.010496
+  },
+  "qk_validator": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1500,
+    "fp": 0,
+    "tn": 500,
+    "fn": 0,
+    "avg_ms": 0.0115838555,
+    "p95_ms": 0.032268,
+    "p99_ms": 0.069482,
+    "nli_share": 0.75
+  },
+  "by_mutation": {
+    "clean": {
+      "count": 250,
+      "dag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 250,
+        "fn": 0
+      },
+      "qk": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 250,
+        "fn": 0
+      }
+    },
+    "clean_copy_collapse": {
+      "count": 250,
+      "dag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 250,
+        "fn": 0
+      },
+      "qk": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 250,
+        "fn": 0
+      }
+    },
+    "illegal_lift": {
+      "count": 250,
+      "dag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 250
+      },
+      "qk": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    },
+    "stale_acl": {
+      "count": 250,
+      "dag": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      },
+      "qk": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    },
+    "react_at_k0": {
+      "count": 250,
+      "dag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 250
+      },
+      "qk": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    },
+    "oo_composition_drift": {
+      "count": 250,
+      "dag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 250
+      },
+      "qk": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    },
+    "lax_shift_conflict": {
+      "count": 250,
+      "dag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 250
+      },
+      "qk": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    },
+    "missing_sources": {
+      "count": 250,
+      "dag": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      },
+      "qk": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 250,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    }
+  },
+  "note": "Synthetic deterministic cases only; not a production quality or semantic-accuracy claim."
+}
