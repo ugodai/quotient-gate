@@ -13,7 +13,7 @@ CREATE TABLE rag_provenance_nodes (
   has_collapse BOOLEAN NOT NULL DEFAULT FALSE,
   d_kappa_raw INT NOT NULL CHECK (d_kappa_raw >= 0),
   d_kappa_eff INT GENERATED ALWAYS AS (LEAST(d_kappa_raw, k_level)) STORED,
-  origin_pol TEXT,
+  origin_summary JSONB CHECK (origin_summary IS NULL OR (jsonb_typeof(origin_summary) = 'object' AND (origin_summary->>'leaf_count')::INT >= 1)),
   last_pol TEXT,
   has_oo_comp BOOLEAN NOT NULL DEFAULT FALSE,
   has_sk_copy BOOLEAN NOT NULL DEFAULT FALSE,

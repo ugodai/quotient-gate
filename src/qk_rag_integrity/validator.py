@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import hashlib
 import json
-from typing import Literal, Optional
+from typing import Literal, Optional, Union
 
 Sigma = Literal["S", "K", "O"]
 OpName = Literal[
@@ -21,10 +21,66 @@ class MidFlags:
 
 
 @dataclass(frozen=True)
+class Origin:
+    """Fixed-size, ordered provenance summary.
+
+    ``digest`` commits to the complete ordered expression. ``preview`` is a
+    bounded human-readable prefix and is never used as the equality key.
+    Composition is intentionally binary/non-associative: grouping is retained
+    by hashing each child summary in order.
+    """
+
+    digest: str
+    leaf_count: int
+    preview: tuple[str, ...] = ()
+
+    PREVIEW_LIMIT = 4
+
+    def __post_init__(self) -> None:
+        if len(self.digest) != 64 or any(c not in "0123456789abcdef" for c in self.digest):
+            raise ValueError("origin digest must be a lowercase SHA-256 hex digest")
+        if self.leaf_count < 1:
+            raise ValueError("origin leaf_count must be >= 1")
+        if len(self.preview) > self.PREVIEW_LIMIT:
+            raise ValueError("origin preview exceeds fixed bound")
+        if any(not isinstance(item, str) or not item for item in self.preview):
+            raise ValueError("origin preview labels must be non-empty strings")
+
+    @classmethod
+    def atom(cls, label: str) -> "Origin":
+        if not label:
+            raise ValueError("origin label must be non-empty")
+        digest = hashlib.sha256(b"qk-origin-atom-v1\0" + label.encode("utf-8")).hexdigest()
+        return cls(digest=digest, leaf_count=1, preview=(label,))
+
+    @classmethod
+    def compose(cls, left: "Origin", right: "Origin") -> "Origin":
+        """Compose origins in operand order with a constant-size commitment."""
+        payload = (
+            b"qk-origin-composite-v1\0"
+            + left.leaf_count.to_bytes(8, "big") + bytes.fromhex(left.digest)
+            + right.leaf_count.to_bytes(8, "big") + bytes.fromhex(right.digest)
+        )
+        digest = hashlib.sha256(payload).hexdigest()
+        preview = (left.preview + right.preview)[: cls.PREVIEW_LIMIT]
+        return cls(digest=digest, leaf_count=left.leaf_count + right.leaf_count, preview=preview)
+
+    def to_dict(self) -> dict[str, object]:
+        return {"digest": self.digest, "leaf_count": self.leaf_count, "preview": list(self.preview)}
+
+
+@dataclass(frozen=True)
 class NormalForm:
-    origin_pol: Optional[str] = None
+    # ``origin_pol`` retains its historical constructor name for compatibility.
+    # String inputs are normalized immediately to the new bounded Origin value.
+    origin_pol: Optional[Union[str, Origin]] = None
     mid_flags: MidFlags = field(default_factory=MidFlags)
     last_pol: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.origin_pol, str):
+            object.__setattr__(self, "origin_pol", Origin.atom(self.origin_pol))
+
 
 
 @dataclass(frozen=True)
@@ -76,7 +132,7 @@ def compute_rho_k_hash(node: ProvenanceNode) -> str:
         "sigma": node.sigma,
         "has_collapse": node.invariant.has_collapse,
         "d_kappa_eff": d_eff,
-        "origin_pol": node.invariant.nf.origin_pol,
+        "origin": (node.invariant.nf.origin_pol.to_dict() if isinstance(node.invariant.nf.origin_pol, Origin) else None),
         "last_pol": node.invariant.nf.last_pol,
         "mid_flags": {
             "has_oo_comp": node.invariant.nf.mid_flags.has_oo_comp,
@@ -203,7 +259,18 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         warn("LAX_SHIFT_DETECTED")
         requires_nli = True
 
-    origin_pol = a.invariant.nf.origin_pol or pol_label
+    a_origin = a.invariant.nf.origin_pol
+    if a_origin is None:
+        a_origin = Origin.atom(pol_label)
+    elif isinstance(a_origin, str):  # defensive for deserialized legacy instances
+        a_origin = Origin.atom(a_origin)
+    p_origin = p.invariant.nf.origin_pol if p is not None else None
+    if p_origin is None:
+        origin = a_origin
+    else:
+        if isinstance(p_origin, str):
+            p_origin = Origin.atom(p_origin)
+        origin = Origin.compose(a_origin, p_origin)
     mid_flags = _merge_mid_flags(
         a.invariant.nf.mid_flags,
         p.invariant.nf.mid_flags if p else None,
@@ -213,7 +280,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
     out_inv = Invariant(
         has_collapse=has_collapse,
         d_kappa_raw=d_raw,
-        nf=NormalForm(origin_pol, mid_flags, pol_label),
+        nf=NormalForm(origin, mid_flags, pol_label),
     )
     merged_sources = tuple(dict.fromkeys(a.source_ids + (p.source_ids if p else ())))
     out_node = ProvenanceNode(

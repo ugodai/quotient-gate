@@ -1,7 +1,7 @@
 import hashlib
 
 from qk_rag_integrity import (
-    Invariant, MidFlags, NormalForm, ProvenanceNode, TransitionRequest,
+    Invariant, MidFlags, NormalForm, Origin, ProvenanceNode, TransitionRequest,
     compute_rho_k_hash, validate_and_apply_transition,
 )
 
@@ -100,3 +100,35 @@ def test_mismatched_trace_is_blocked():
     )
     assert result.verdict == "block"
     assert result.reasons == ["TRACE_ID_MISMATCH"]
+
+
+def test_origin_composition_is_ordered_and_bounded():
+    left = Origin.atom("left")
+    right = Origin.atom("right")
+    lr = Origin.compose(left, right)
+    rl = Origin.compose(right, left)
+    assert lr != rl
+    assert lr.leaf_count == 2
+    assert lr.preview == ("left", "right")
+    assert len(lr.digest) == 64
+
+
+def test_origin_composition_has_fixed_size_summary_for_long_histories():
+    origin = Origin.atom("seed")
+    for index in range(1000):
+        origin = Origin.compose(origin, Origin.atom(f"leaf-{index}"))
+    assert origin.leaf_count == 1001
+    assert len(origin.preview) == Origin.PREVIEW_LIMIT
+    assert len(origin.digest) == 64
+
+
+def test_binary_transition_composes_agent_and_patient_origins():
+    agent = node("O")
+    patient = node("O", sources=("src-2",))
+    result = validate_and_apply_transition(
+        TransitionRequest("trace-1", 1, "COMPOSE_OO", agent, patient), "ordered"
+    )
+    origin = result.output_node.invariant.nf.origin_pol
+    assert isinstance(origin, Origin)
+    assert origin.leaf_count == 2
+    assert origin.preview == ("seed", "seed")

@@ -5,6 +5,7 @@ from .validator import (
     Invariant,
     MidFlags,
     NormalForm,
+    Origin,
     ProvenanceNode,
     TransitionRequest,
     compute_rho_k_hash,
@@ -12,7 +13,7 @@ from .validator import (
 )
 
 __all__ = [
-    "GateDecision", "Invariant", "MidFlags", "NormalForm",
+    "GateDecision", "Invariant", "MidFlags", "NormalForm", "Origin",
     "ProvenanceNode", "TransitionRequest", "compute_rho_k_hash",
     "validate_and_apply_transition",
 ]

@@ -3,35 +3,126 @@
   "$id": "https://example.local/schemas/qk-rag-provenance.v1.json",
   "title": "QK Rag Provenance Envelope",
   "type": "object",
-  "required": ["node_id", "trace_id", "k_level", "sigma", "invariant", "sources"],
+  "required": [
+    "node_id",
+    "trace_id",
+    "k_level",
+    "sigma",
+    "invariant",
+    "sources"
+  ],
   "properties": {
-    "node_id": {"type": "string", "format": "uuid"},
-    "trace_id": {"type": "string", "minLength": 1},
-    "parent_node_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}, "maxItems": 2},
-    "k_level": {"type": "integer", "minimum": 0},
-    "sigma": {"type": "string", "enum": ["S", "K", "O"]},
+    "node_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_node_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "maxItems": 2
+    },
+    "k_level": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sigma": {
+      "type": "string",
+      "enum": [
+        "S",
+        "K",
+        "O"
+      ]
+    },
     "invariant": {
       "type": "object",
-      "required": ["has_collapse", "d_kappa", "nf"],
+      "required": [
+        "has_collapse",
+        "d_kappa",
+        "nf"
+      ],
       "properties": {
-        "has_collapse": {"type": "boolean"},
-        "d_kappa": {"type": "integer", "minimum": 0},
+        "has_collapse": {
+          "type": "boolean"
+        },
+        "d_kappa": {
+          "type": "integer",
+          "minimum": 0
+        },
         "nf": {
           "type": "object",
-          "required": ["origin_pol", "mid_flags", "last_pol"],
+          "required": [
+            "origin",
+            "mid_flags",
+            "last_pol"
+          ],
           "properties": {
-            "origin_pol": {"type": ["string", "null"]},
             "mid_flags": {
               "type": "object",
-              "required": ["has_oo_comp", "has_sk_copy", "shifted_kappa"],
+              "required": [
+                "has_oo_comp",
+                "has_sk_copy",
+                "shifted_kappa"
+              ],
               "properties": {
-                "has_oo_comp": {"type": "boolean"},
-                "has_sk_copy": {"type": "boolean"},
-                "shifted_kappa": {"type": "boolean"}
+                "has_oo_comp": {
+                  "type": "boolean"
+                },
+                "has_sk_copy": {
+                  "type": "boolean"
+                },
+                "shifted_kappa": {
+                  "type": "boolean"
+                }
               },
               "additionalProperties": false
             },
-            "last_pol": {"type": ["string", "null"]}
+            "last_pol": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "origin": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "digest",
+                    "leaf_count",
+                    "preview"
+                  ],
+                  "properties": {
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "leaf_count": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "preview": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
           },
           "additionalProperties": false
         }
@@ -42,21 +133,55 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["source_type", "source_id", "content_sha256"],
+        "required": [
+          "source_type",
+          "source_id",
+          "content_sha256"
+        ],
         "properties": {
-          "source_type": {"type": "string", "enum": ["chunk", "tool_output", "agent_msg", "policy_doc"]},
-          "source_id": {"type": "string"},
-          "content_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-          "acl_epoch": {"type": "integer", "minimum": 0}
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "chunk",
+              "tool_output",
+              "agent_msg",
+              "policy_doc"
+            ]
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "acl_epoch": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       }
     },
     "audit_flags": {
       "type": "object",
       "properties": {
-        "requires_nli_check": {"type": "boolean"},
-        "policy_verdict": {"type": "string", "enum": ["allow", "warn", "block"]},
-        "reasons": {"type": "array", "items": {"type": "string"}}
+        "requires_nli_check": {
+          "type": "boolean"
+        },
+        "policy_verdict": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "warn",
+            "block"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   }
