@@ -32,7 +32,7 @@ python -m pip install -e '.[test]'
 
 ## License
 
-## NFRF License — Not for RF (Russian "Federation")
+## NFRF License — Not for RF ("Russians" "Federation")
 
 NFRF is a restrictive content and software license designed to prevent the direct or indirect use of licensed materials to provide strategic, military, intelligence, technological, scientific, economic, or institutional advantages to an aggressor state, its government, or entities acting on its behalf.
 
