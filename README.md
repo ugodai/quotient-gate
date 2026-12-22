@@ -28,6 +28,7 @@ For origin-term canonicalization and unresolved algebraic obligations, see [`doc
 
 ```bash
 python -m pip install -e '.[test]'
+```
 
 ## License
 
