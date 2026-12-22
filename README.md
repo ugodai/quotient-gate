@@ -44,3 +44,5 @@ All rights not expressly granted under this license remain reserved by their res
 
 **License:** NFRF License, Version 0.1  
 **Full text:** [LICENCE.md](LICENCE.md)
+
+![Repository Views](https://viewcounter.live/ugodai?repo=quotient-gate&label=Repository%20Visitors)
