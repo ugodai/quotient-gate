@@ -28,3 +28,18 @@ For origin-term canonicalization and unresolved algebraic obligations, see [`doc
 
 ```bash
 python -m pip install -e '.[test]'
+
+## License
+
+## NFRF License — Not for RF (Russian "Federation")
+
+NFRF is a restrictive content and software license designed to prevent the direct or indirect use of licensed materials to provide strategic, military, intelligence, technological, scientific, economic, or institutional advantages to an aggressor state, its government, or entities acting on its behalf.
+
+**NFRF does not restrict legitimate knowledge, research, or public discourse.** Nothing in this license is intended to limit or override statutory exceptions and limitations to copyright, including quotation, criticism, review, research, education, or any other uses permitted by applicable law.
+
+The license preserves the distinction between legitimate access to knowledge and unauthorized exploitation of intellectual work for the strategic benefit of an aggressor.
+
+All rights not expressly granted under this license remain reserved by their respective rights holders.
+
+**License:** NFRF License, Version 0.1  
+**Full text:** [LICENCE.md](LICENCE.md)
