@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -22,13 +23,7 @@ class MidFlags:
 
 @dataclass(frozen=True, eq=False)
 class Origin:
-    """Fixed-size, ordered provenance summary.
-
-    ``digest`` commits to the complete ordered expression. ``preview`` is a
-    bounded human-readable prefix and is never used as the equality key.
-    Composition is intentionally binary/non-associative: grouping is retained
-    by hashing each child summary in order.
-    """
+    """Fixed-size, ordered provenance summary."""
 
     digest: str
     leaf_count: int
@@ -49,7 +44,6 @@ class Origin:
     def __eq__(self, other: object):
         if not isinstance(other, Origin):
             return NotImplemented
-        # Preview is diagnostic metadata, not part of semantic identity.
         return (self.digest, self.leaf_count) == (other.digest, other.leaf_count)
 
     def __hash__(self) -> int:
@@ -64,7 +58,6 @@ class Origin:
 
     @classmethod
     def compose(cls, left: "Origin", right: "Origin") -> "Origin":
-        """Compose origins in operand order with a constant-size commitment."""
         payload = (
             b"qk-origin-composite-v1\0"
             + left.leaf_count.to_bytes(8, "big") + bytes.fromhex(left.digest)
@@ -80,8 +73,6 @@ class Origin:
 
 @dataclass(frozen=True)
 class NormalForm:
-    # ``origin_pol`` retains its historical constructor name for compatibility.
-    # String inputs are normalized immediately to the new bounded Origin value.
     origin_pol: Optional[Union[str, Origin]] = None
     mid_flags: MidFlags = field(default_factory=MidFlags)
     last_pol: Optional[str] = None
@@ -89,7 +80,6 @@ class NormalForm:
     def __post_init__(self) -> None:
         if isinstance(self.origin_pol, str):
             object.__setattr__(self, "origin_pol", Origin.atom(self.origin_pol))
-
 
 
 @dataclass(frozen=True)
@@ -165,11 +155,7 @@ def _merge_mid_flags(
 
 
 def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -> GateDecision:
-    """Validate a Qₖ transition and, if admissible, construct its output node.
-
-    This is a deterministic structural policy gate. It does not establish
-    semantic truth; callers should honor ``requires_nli_check``.
-    """
+    """Validate a Qₖ transition and construct its output node."""
     reasons: list[str] = []
     verdict: Verdict = "allow"
     requires_nli = False
@@ -184,6 +170,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         reasons.append(reason)
 
     a, p = req.agent, req.patient
+
     if req.k_level < 0:
         return block("INVALID_K_LEVEL")
     if a.trace_id != req.trace_id or (p is not None and p.trace_id != req.trace_id):
@@ -192,6 +179,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         return block("MISSING_NODE_ID")
     if a.k_level != req.k_level or (p is not None and p.k_level != req.k_level):
         return block("K_LEVEL_MISMATCH")
+
     digest_re = __import__("re").compile(r"^[a-f0-9]{64}$")
     if not digest_re.fullmatch(a.content_sha256) or (p is not None and not digest_re.fullmatch(p.content_sha256)):
         return block("INVALID_CONTENT_SHA256")
@@ -211,11 +199,13 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         d_raw = max(a.invariant.d_kappa_raw, p.invariant.d_kappa_raw)
         has_collapse = a.invariant.has_collapse or p.invariant.has_collapse
         requires_nli = min(d_raw, req.k_level) >= 1
+
     elif req.op == "COLLAPSE_K":
         if a.sigma != "K":
             return block("INVALID_SIGMA_COLLAPSE_K")
         out_sigma, pol_label = "O", "KAPPA"
         d_raw, has_collapse = a.invariant.d_kappa_raw + 1, True
+
     elif req.op == "LIFT_KAPPA_S":
         if a.sigma != "S":
             return block("INVALID_SIGMA_LIFT_KAPPA_S")
@@ -225,6 +215,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         d_raw, has_collapse = a.invariant.d_kappa_raw + 1, True
         if not a.invariant.nf.mid_flags.has_sk_copy and req.lift_explicit:
             warn("EXPLICIT_LIFT_WITHOUT_SK_COPY")
+
     elif req.op == "SUBJECTIVIZE":
         if p is None or not (a.sigma == "S" and p.sigma == "O"):
             return block("INVALID_SIGMA_SUBJECTIVIZE")
@@ -234,6 +225,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         if p.invariant.has_collapse and not req.has_primary_citation:
             warn("COLLAPSED_PATIENT_WITHOUT_PRIMARY_CITATION")
             requires_nli = True
+
     elif req.op == "OBJECTIFY":
         if p is None or not (a.sigma == "O" and p.sigma == "S"):
             return block("INVALID_SIGMA_OBJECTIFY")
@@ -241,6 +233,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         d_raw = max(a.invariant.d_kappa_raw, p.invariant.d_kappa_raw)
         has_collapse = a.invariant.has_collapse or p.invariant.has_collapse
         requires_nli = True
+
     elif req.op == "COMPOSE_OO":
         if p is None or not (a.sigma == "O" and p.sigma == "O"):
             return block("INVALID_SIGMA_COMPOSE_OO")
@@ -249,6 +242,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         has_collapse = a.invariant.has_collapse or p.invariant.has_collapse
         warn("OO_COMPOSITION_DRIFT_RISK")
         requires_nli = True
+
     elif req.op == "REACT_KAPPA":
         if req.k_level == 0:
             return block("REACT_KAPPA_FORBIDDEN_AT_K0")
@@ -261,6 +255,7 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         out_sigma, pol_label = "S", "REACT_KAPPA"
         d_raw, has_collapse = max(a.invariant.d_kappa_raw, p.invariant.d_kappa_raw), True
         requires_nli = True
+
     else:
         return block(f"UNKNOWN_OP_{req.op}")
 
@@ -271,8 +266,9 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
     a_origin = a.invariant.nf.origin_pol
     if a_origin is None:
         a_origin = Origin.atom(pol_label)
-    elif isinstance(a_origin, str):  # defensive for deserialized legacy instances
+    elif isinstance(a_origin, str):
         a_origin = Origin.atom(a_origin)
+
     p_origin = p.invariant.nf.origin_pol if p is not None else None
     if p_origin is None:
         origin = a_origin
@@ -280,18 +276,22 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         if isinstance(p_origin, str):
             p_origin = Origin.atom(p_origin)
         origin = Origin.compose(a_origin, p_origin)
+
     mid_flags = _merge_mid_flags(
         a.invariant.nf.mid_flags,
         p.invariant.nf.mid_flags if p else None,
         req.op,
         req.shifted_applied or req.lax_shift_conflict,
     )
+
     out_inv = Invariant(
         has_collapse=has_collapse,
         d_kappa_raw=d_raw,
         nf=NormalForm(origin, mid_flags, pol_label),
     )
+
     merged_sources = tuple(dict.fromkeys(a.source_ids + (p.source_ids if p else ())))
+
     out_node = ProvenanceNode(
         node_id=output_node_id,
         trace_id=req.trace_id,
@@ -302,4 +302,11 @@ def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -
         source_ids=merged_sources,
         acl_valid=a.acl_valid and (p.acl_valid if p else True),
     )
-    return GateDecision(verdict, requires_nli, reasons, out_node, compute_rho_k_hash(out_node))
+
+    return GateDecision(
+        verdict,
+        requires_nli,
+        reasons,
+        out_node,
+        compute_rho_k_hash(out_node),
+    )
