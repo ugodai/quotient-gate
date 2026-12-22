@@ -12,6 +12,8 @@ Early research / prototype (`0.1.0`). The Python transition validator and synthe
 
 ## Algebraic model (Lax Quotient Trace Algebra)
 
+![LQT-algebra](docs/LQT-algebra.png)
+
 **Lax Quotient Trace Algebra ($\mathcal{Q}_k$)** is the project-specific mathematical framing behind the gate—not an external industry standard. Instead of logging only raw spans or flat edges, it models provenance states as a quotient algebra modulo a level-$k$ projection:
 
 - **Subject modes (`S`, `K`, `O`):** active synthesis (`S`), copied/forwarded context (`K`), and fixed/objectified artifacts (`O`) treated as states of a single provenance carrier rather than unrelated types.
