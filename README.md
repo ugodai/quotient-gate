@@ -6,73 +6,21 @@ This is a deterministic structural policy gate for RAG and multi-agent pipelines
 
 ## Status
 
-Early research / prototype (`0.1.0`). The Python transition validator and synthetic A/B harness are executable. The algebraic specification is preserved in [`docs/qk-factor-algebra-source.md`](docs/qk-factor-algebra-source.md). Some algebraic laws are specification goals and are **not yet established by the current implementation**; see [formalization notes](docs/formalization-notes.md).
+Early research / prototype (`0.1.0`). The Python transition validator and synthetic A/B harness are executable. The algebraic specification is preserved in [`docs/qk-factor-algebra-source.md`](docs/qk-factor-algebra-source.md)[span_1](start_span)[span_1](end_span). Some algebraic laws are specification goals and are **not yet established by the current implementation**; see [formalization notes](docs/formalization-notes.md)[span_2](start_span)[span_2](end_span).
+
+## Algebraic model (Lax Quotient Trace Algebra)
+
+**Lax Quotient Trace Algebra ($\mathcal{Q}_k$)** is the project-specific mathematical framing behind the gate—not an external industry standard. Instead of logging only raw spans or flat edges, it models provenance states as a quotient algebra modulo a level-$k$ projection:
+
+- **Subject modes (`S`, `K`, `O`):** active synthesis (`S`), copied/forwarded context (`K`), and fixed/objectified artifacts (`O`) treated as states of a single provenance carrier rather than unrelated types.
+- **Bounded collapse depth:** tracks raw collapse depth alongside a $k$-saturated projection so streaming monitors (`k = 1`) stay compact while deeper histories remain inspectable.
+- **Normal-form provenance (`NF`):** records origin, operation-specific `mid_flags` (such as `O+O` composition and `S+K` copy markers), and `last_pol` so order-sensitive and non-associative merges are not silently erased.
+- **Controlled elevation & reactivation:** distinguishes guarded status promotion (partial lift / `LIFT_KAPPA_S`) and reactivation (`REACT_KAPPA`) from unguarded jumps.
+- **Lax ordering:** captures directional trace shifts (`<=_lax`) as audit signals for pre-NLI gating rather than forcing artificial equality.
+
+For origin-term canonicalization and unresolved algebraic obligations, see [`docs/A04-ORIGIN-ALGEBRA.md`](docs/A04-ORIGIN-ALGEBRA.md) and [`docs/PHASE_A_FORMAL_SPEC.md`](docs/PHASE_A_FORMAL_SPEC.md)[span_3](start_span)[span_3](end_span).
 
 ## Install
 
 ```bash
 python -m pip install -e '.[test]'
-```
-
-## Quick start
-
-```python
-import hashlib
-from qk_rag_integrity import (
-    Invariant, MidFlags, NormalForm, ProvenanceNode,
-    TransitionRequest, validate_and_apply_transition,
-)
-
-content_hash = hashlib.sha256(b"retrieved chunk").hexdigest()
-source = ProvenanceNode(
-    node_id="node-1", trace_id="trace-1", k_level=1, sigma="K",
-    invariant=Invariant(False, 0, NormalForm("S->K", MidFlags(has_sk_copy=True), None)),
-    content_sha256=content_hash, source_ids=("chunk-42",), acl_valid=True,
-)
-result = validate_and_apply_transition(
-    TransitionRequest("trace-1", 1, "COLLAPSE_K", source),
-    output_node_id="node-2",
-)
-
-assert result.verdict == "allow"
-assert result.output_node.sigma == "O"
-assert result.output_node.invariant.has_collapse
-```
-
-## Transition policy at a glance
-
-| Operation | Input | Output | Main policy |
-|---|---|---|---|
-| `COPY_GEN` | `(S, S)` | `K` | Marks copied lineage |
-| `COLLAPSE_K` | `K` | `O` | Increments raw collapse depth |
-| `LIFT_KAPPA_S` | `S` | `O` | Requires prior copy or explicit lift |
-| `SUBJECTIVIZE` | `(S, O)` | `S` | Warns on collapsed input without primary citation |
-| `OBJECTIFY` | `(O, S)` | `O` | Requests semantic review |
-| `COMPOSE_OO` | `(O, O)` | `O` | Warns about composition drift; requests NLI |
-| `REACT_KAPPA` | `(S, O)` | `S` | Requires `k > 0`, collapsed patient, valid ACL |
-
-Every transition also checks trace and `k` consistency, nonnegative depth, SHA-256 syntax, source identifiers, and ACL validity. `compute_rho_k_hash` hashes the canonical projection with depth saturated at `k`.
-
-## Run tests and benchmark
-
-```bash
-pytest
-python benchmarks/run_ab.py --samples 2000 --seed 17 --out benchmark-results
-```
-
-The benchmark writes `ab-results.csv` and `ab-report.json`. It compares the Qₖ gate with an intentionally weak DAG baseline that checks only ACL and source presence. The data are synthetic; do not interpret the result as real-world hallucination-detection accuracy.
-
-## Project layout
-
-```text
-src/qk_rag_integrity/   Python policy gate
-schemas/                JSON Schema for provenance envelopes
-sql/                    PostgreSQL persistence schema
-benchmarks/             Synthetic A/B benchmark
- tests/                 Unit and optional Hypothesis tests
-docs/                   Source specification and formalization notes
-```
-
-## License
-
-MIT. See [`LICENSE`](LICENSE).
