@@ -4,6 +4,8 @@
 
 This is a deterministic structural policy gate for RAG and multi-agent pipelines. It tracks provenance modes (**S**ubject, **K**opy, **O**bject), bounded collapse depth, normal-form flags, source lineage, ACL validity, and risky transitions. It is designed to complement semantic checks such as NLI or LLM-as-a-judge—not replace them.
 
+![fast-origin-tag-filter](docs/fast-origin-tag-filter.png)
+
 ## Status
 
 Early research / prototype (`0.1.0`). The Python transition validator and synthetic A/B harness are executable. The algebraic specification is preserved in [`docs/qk-factor-algebra-source.md`](docs/qk-factor-algebra-source.md)[span_1](start_span)[span_1](end_span). Some algebraic laws are specification goals and are **not yet established by the current implementation**; see [formalization notes](docs/formalization-notes.md)[span_2](start_span)[span_2](end_span).
