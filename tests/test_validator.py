@@ -132,3 +132,38 @@ def test_binary_transition_composes_agent_and_patient_origins():
     assert isinstance(origin, Origin)
     assert origin.leaf_count == 2
     assert origin.preview == ("seed", "seed")
+
+
+def test_origin_atom_and_composition_are_deterministic():
+    assert Origin.atom("same") == Origin.atom("same")
+    left, right = Origin.atom("left"), Origin.atom("right")
+    assert Origin.compose(left, right) == Origin.compose(left, right)
+
+
+def test_origin_equality_ignores_diagnostic_preview():
+    original = Origin.atom("origin")
+    alternate_preview = Origin(
+        digest=original.digest,
+        leaf_count=original.leaf_count,
+        preview=("different diagnostic label",),
+    )
+    assert original == alternate_preview
+    assert hash(original) == hash(alternate_preview)
+    assert len({original, alternate_preview}) == 1
+
+
+def test_origin_composition_is_ordered_grouping_sensitive_and_non_idempotent():
+    a, b, c = (Origin.atom(label) for label in ("A", "B", "C"))
+    assert Origin.compose(a, b) != Origin.compose(b, a)
+    assert Origin.compose(Origin.compose(a, b), c) != Origin.compose(
+        a, Origin.compose(b, c)
+    )
+    assert Origin.compose(a, a) != a
+
+
+def test_origin_composition_respects_semantic_equality_of_children():
+    original = Origin.atom("origin")
+    equivalent = Origin(
+        digest=original.digest,
+        leaf_count=original.leaf_count,
+        preview=("alternate preview",),

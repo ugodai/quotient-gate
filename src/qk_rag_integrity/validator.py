@@ -20,7 +20,7 @@ class MidFlags:
     shifted_kappa: bool = False
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Origin:
     """Fixed-size, ordered provenance summary.
 
@@ -45,6 +45,15 @@ class Origin:
             raise ValueError("origin preview exceeds fixed bound")
         if any(not isinstance(item, str) or not item for item in self.preview):
             raise ValueError("origin preview labels must be non-empty strings")
+
+    def __eq__(self, other: object):
+        if not isinstance(other, Origin):
+            return NotImplemented
+        # Preview is diagnostic metadata, not part of semantic identity.
+        return (self.digest, self.leaf_count) == (other.digest, other.leaf_count)
+
+    def __hash__(self) -> int:
+        return hash((self.digest, self.leaf_count))
 
     @classmethod
     def atom(cls, label: str) -> "Origin":
