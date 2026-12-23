@@ -28,7 +28,7 @@ The algebraic specification is preserved in [`docs/qk-factor-algebra-source.md`]
 - **Controlled elevation & reactivation:** distinguishes guarded status promotion (partial lift / `LIFT_KAPPA_S`) and reactivation (`REACT_KAPPA`) from unguarded jumps.
 - **Lax ordering:** captures directional trace shifts (`<=_lax`) as audit signals for pre-NLI gating rather than forcing artificial equality.
 
-For origin-term canonicalization and unresolved algebraic obligations, see [`docs/A04-ORIGIN-ALGEBRA.md`](docs/A04-ORIGIN-ALGEBRA.md) and [`docs/PHASE_A_FORMAL_SPEC.md`](docs/PHASE_A_FORMAL_SPEC.md)[span_3](start_span)[span_3](end_span).
+For origin-term canonicalization and unresolved algebraic obligations, see [`docs/A04-ORIGIN-ALGEBRA.md`](docs/A04-ORIGIN-ALGEBRA.md) and [`docs/PHASE_A_FORMAL_SPEC.md`](docs/PHASE_A_FORMAL_SPEC.md).
 
 ## Install
 
@@ -65,6 +65,6 @@ The license preserves the distinction between legitimate access to knowledge and
 All rights not expressly granted under this license remain reserved by their respective rights holders.
 
 **License:** NFRF License, Version 0.1  
-**Full text:** [LICENCE.md](LICENCE.md)
+**Full text:** [LICENSE](LICENSE)
         
 ![Visitors](https://api.visitorbadge.io/api/combined?path=ugodai%2Fquotient-gate&label=%F0%9F%87%BA%F0%9F%87%A6&labelColor=%23ffd700&countColor=%230057b7&style=plastic&labelStyle=lower)
