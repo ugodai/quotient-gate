@@ -186,18 +186,11 @@ int qk_compute_rho_k_hash(const qk_core_ctx_t *ctx, const qk_provenance_node_t *
         char tail[512];
         int w2 = snprintf(
             tail, sizeof(tail),
-            "{\"digest\":\"%s\",\"leaf_count\":%llu,\"preview\":[",
+            "{\"digest\":\"%s\",\"leaf_count\":%llu}",
             orig->digest_hex, (unsigned long long)orig->leaf_count
         );
         if (w2 < 0) return -1;
         off = append_str(canon, sizeof(canon), off, tail);
-        for (size_t i = 0; i < orig->preview_len; ++i) {
-            if (i > 0) off = append_str(canon, sizeof(canon), off, ",");
-            off = append_str(canon, sizeof(canon), off, "\"");
-            off = append_str(canon, sizeof(canon), off, orig->preview[i].data);
-            off = append_str(canon, sizeof(canon), off, "\"");
-        }
-        off = append_str(canon, sizeof(canon), off, "]}");
     } else {
         off = append_str(canon, sizeof(canon), off, "null");
     }
@@ -314,6 +307,10 @@ void qk_validate_and_apply_transition(
     const char *pol_label = "";
     int64_t d_raw = 0;
     bool has_collapse = false;
+
+    if ((req->op == QK_OP_COLLAPSE_K || req->op == QK_OP_LIFT_KAPPA_S) && p) {
+        make_block(out, QK_REASON_UNEXPECTED_PATIENT); return;
+    }
 
     switch (req->op) {
         case QK_OP_COPY_GEN:

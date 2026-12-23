@@ -131,12 +131,17 @@ SUBJECT_PREFIX = "subject:"
 def compute_rho_k_hash(node: ProvenanceNode) -> str:
     """Hash the canonical, k-truncated structural projection rho_k(node)."""
     d_eff = min(node.invariant.d_kappa_raw, node.k_level)
+    origin = node.invariant.nf.origin_pol
     payload = {
         "k_level": node.k_level,
         "sigma": node.sigma,
         "has_collapse": node.invariant.has_collapse,
         "d_kappa_eff": d_eff,
-        "origin": (node.invariant.nf.origin_pol.to_dict() if isinstance(node.invariant.nf.origin_pol, Origin) else None),
+        # preview is diagnostic only (A-05, section 9), so it is not hashed.
+        "origin": (
+            {"digest": origin.digest, "leaf_count": origin.leaf_count}
+            if isinstance(origin, Origin) else None
+        ),
         "last_pol": node.invariant.nf.last_pol,
         "mid_flags": {
             "has_oo_comp": node.invariant.nf.mid_flags.has_oo_comp,
@@ -210,6 +215,9 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
         return block("ACL_INVALID")
     if a.invariant.d_kappa_raw < 0 or (p is not None and p.invariant.d_kappa_raw < 0):
         return block("INVALID_COLLAPSE_DEPTH")
+
+    if req.op in ("COLLAPSE_K", "LIFT_KAPPA_S") and p is not None:
+        return block("UNEXPECTED_PATIENT")
 
     if req.op == "COPY_GEN":
         if p is None or not (a.sigma == "S" and p.sigma == "S"):

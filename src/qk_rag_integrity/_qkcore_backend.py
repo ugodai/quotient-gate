@@ -25,11 +25,6 @@ def _fits(text: str) -> bool:
     return "\0" not in text and len(text.encode("utf-8")) < 128
 
 
-def _plain(text: str) -> bool:
-    # qkcore hashes labels without JSON escaping.
-    return _fits(text) and text.isascii() and text.isprintable() and not set(text) & {'"', "\\"}
-
-
 def _supported(node: v.ProvenanceNode) -> bool:
     origin = node.invariant.nf.origin_pol
     return (
@@ -40,9 +35,7 @@ def _supported(node: v.ProvenanceNode) -> bool:
         and abs(node.invariant.d_kappa_raw) < _INT_LIMIT
         and (origin is None or (
             origin.leaf_count < _INT_LIMIT
-            and all(map(_plain, origin.preview))
-            # qkcore's preview buffer is 512 bytes and truncates silently.
-            and sum(map(len, origin.preview)) <= 150
+            and all(map(_fits, origin.preview))
         ))
     )
 
@@ -97,7 +90,7 @@ def try_validate(req: v.TransitionRequest, output_node_id: str):
         "INVALID_SIGMA_OBJECTIFY INVALID_SIGMA_COMPOSE_OO OO_COMPOSITION_DRIFT_RISK "
         "REACT_KAPPA_FORBIDDEN_AT_K0 INVALID_SIGMA_REACT_KAPPA "
         "REACT_KAPPA_REQUIRES_COLLAPSED_PATIENT REACT_KAPPA_ACL_INVALID LAX_SHIFT_DETECTED "
-        "UNKNOWN_OP ORIGIN_OVERFLOW HASH_BACKEND_ERROR SUBJECT_CONFLICT"
+        "UNKNOWN_OP ORIGIN_OVERFLOW HASH_BACKEND_ERROR SUBJECT_CONFLICT UNEXPECTED_PATIENT"
     ).split()
     reasons = [name for i, name in enumerate(names) if d.reason_mask >> i & 1]
     node = None
