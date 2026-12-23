@@ -30,21 +30,51 @@ uses **approved** for a specification/design choice and **proved** only when a
 mathematical proof or exhaustive finite verification has actually been
 completed and recorded.
 
+### 1.1. A-01: level zero
+
+The projection is the same at every level:
+
+\[
+\rho_k(I)=(has\_collapse,\ \min(d_\kappa,k),\ nf_k(I)).
+\]
+
+At \(k=0\) the effective depth is zero. Provenance and collapse evidence stay
+observable, so \(Q_0\) is not claimed to have three elements.
+`REACT_KAPPA` is rejected at \(k=0\) (A-06).
+
+### 1.2. A-02: level infinity
+
+\[
+\rho_\infty(I)=(has\_collapse,\ d_\kappa,\ nf_\infty(I)),
+\qquad Q_\infty=M/{\equiv_\infty}.
+\]
+
+Only the projected invariant information is kept. The former claim
+\(Q_\infty\cong M\) is withdrawn.
+
+Typing note: the decision was stated as \(M/{\sim_\infty}\). Here
+\(\sim_\infty\) is a relation on histories \(I\), while
+\(M=\Sigma\times\mathcal I\), so the quotient of \(M\) is taken by
+\(\equiv_\infty\), which also requires equal modes.
+
+In code, a finite state behaves as at level infinity when `k_level` is at least
+its raw depth. `preview` is one example of data that the projection does not keep.
+
 ## 2. Decision register
 
 | ID | Topic | Decision | Status |
 |---|---|---|---|
-| A-01 | \(Q_0\) | Option B approved in the review | Decision recorded; detailed rationale must be reconciled with the source specification |
-| A-02 | \(Q_\infty\) | Option B approved in the review | Decision recorded; detailed rationale must be reconciled with the source specification |
+| A-01 | \(Q_0\) | Option B: one universal projection; no three-element claim (section 1.1) | Approved |
+| A-02 | \(Q_\infty\) | Option B: \(Q_\infty\) is a quotient of \(M\), not asserted isomorphic to \(M\) (section 1.2) | Approved |
 | A-03 | Lax-Commutation (LC) | Withdraw the original axiom as ill-typed under current signatures; prove the separate `LIFT_KAPPA_S` candidate under the approved lax preorder (see `A03-LC-CANDIDATE.md`) | Original LC is not an axiom; candidate proved as a proposition |
 | A-04 | `nf_merge` | Monotone OR for `mid_flags`; current operation supplies `last_pol`; differing origins combine into ordered `Composite` | Approved design; algebraic laws remain open |
 | A-05 | Congruence | Use a canonical bounded representation of `Origin` in the projected normal form, rather than retaining an unbounded full composition tree | Approved architectural direction; representation and proof remain open |
 | A-06 | `REACT_KAPPA` at \(k=0\) | Operation is undefined / rejected at zero level | Approved normative requirement |
 | A-07 | Depth | Keep raw depth independent of \(k\); define effective depth as \(\min(d_{raw},k)\) | Approved specification decision |
 
-The detailed content of A-01 and A-02 is intentionally not reconstructed here:
-the available decision record identifies the selected option as B but does not
-contain enough detail to safely restate the option's complete semantics.
+The original wording of options A and B is not preserved. Sections 1.1 and 1.2
+record the approved mathematical decisions. Where the source document
+(`qk-factor-algebra-source.md`, section 1.4) differs, this record takes precedence.
 
 ## 3. A-03 — Lax-Commutation status
 
@@ -215,7 +245,7 @@ be described as a completed formal audit:
 
 | ID | Obligation | Minimum evidence required |
 |---|---|---|
-| PO-01 | Exact A-01 / A-02 semantics | Recover and incorporate the full approved Option B definitions |
+| PO-01 | A-01 / A-02 semantics (recorded, see sections 1.1 and 1.2) | Definitions in the spec and matching tests |
 | PO-02 | Type correctness | A complete signature table and type-check of every operator and axiom/candidate |
 | PO-03 | `nf_merge` determinism | Unambiguous field-level definition and deterministic implementation |
 | PO-04 | Origin canonicalization | Defined bounded representation, canonical form, and order-preservation proof/tests |
