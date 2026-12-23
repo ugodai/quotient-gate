@@ -221,8 +221,8 @@ be described as a completed formal audit:
 | PO-04 | Origin canonicalization | Defined bounded representation, canonical form, and order-preservation proof/tests |
 | PO-05 | Congruence | Proof or exhaustive finite model check for each operation, including partial-operation definedness |
 | PO-06 | LC candidate (discharged, see `A03-LC-CANDIDATE.md`) | Define `can_lift`, lax preorder, and prove or refute the `LIFT_KAPPA_S` candidate |
-| PO-07 | AP | A well-typed witness showing non-commutativity under the chosen equivalence |
-| PO-08 | NA | A well-typed witness showing non-associativity under the chosen equivalence |
+| PO-07 | AP (witness recorded, see `A04-AP-NA-WITNESSES.md`) | A well-typed witness showing non-commutativity under the chosen equivalence |
+| PO-08 | NA (witness recorded, see `A04-AP-NA-WITNESSES.md`) | A well-typed witness showing non-associativity under the chosen equivalence |
 | PO-09 | Collapse/reactivation | Verify evidence preservation and all `REACT_KAPPA` preconditions, especially at `k=0` |
 | PO-10 | Depth projection | Prove the five A-07 properties and verify raw-depth preservation in transitions |
 | PO-11 | Implementation conformance | Differential/property-based tests against the normative transition specification |
