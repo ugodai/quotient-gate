@@ -15,7 +15,7 @@ def test_rho_hash_depends_on_saturated_not_raw_depth(k, depth):
             "node", "trace", k, "O", Invariant(True, d, NormalForm("origin", MidFlags(), "KAPPA")),
             hashlib.sha256(b"content").hexdigest(), ("source",), True,
         )
-    assert compute_rho_k_hash(make(depth)) == compute_rho_k_hash(make(max(depth, k)))
+    assert compute_rho_k_hash(make(depth)) == compute_rho_k_hash(make(min(depth, k)))
 
 
 @given(k=st.integers(min_value=0, max_value=50), d=st.integers(min_value=0, max_value=1000))
