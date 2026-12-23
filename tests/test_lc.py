@@ -28,7 +28,8 @@ def test_lax_commutation_candidate():
             right = run(k, "COMPOSE_OO", run(k, "LIFT_KAPPA_S", a), run(k, "LIFT_KAPPA_S", p))
             assert left.invariant.has_collapse <= right.invariant.has_collapse
             assert min(left.invariant.d_kappa_raw, k) <= min(right.invariant.d_kappa_raw, k)
-            # Stronger, proposed order: flags are included as well.
-            pairs = zip(vars(left.invariant.nf.mid_flags).values(),
-                        vars(right.invariant.nf.mid_flags).values())
-            assert all(x <= y for x, y in pairs)
+            x, y = (tuple(vars(n.invariant.nf.mid_flags).values()) for n in (left, right))
+            assert all(i <= j for i, j in zip(x, y))
+            # Strict unless an input already records an O+O composition.
+            had_oo = a.invariant.nf.mid_flags.has_oo_comp or p.invariant.nf.mid_flags.has_oo_comp
+            assert (x == y) == had_oo

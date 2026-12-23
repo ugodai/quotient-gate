@@ -36,7 +36,7 @@ completed and recorded.
 |---|---|---|---|
 | A-01 | \(Q_0\) | Option B approved in the review | Decision recorded; detailed rationale must be reconciled with the source specification |
 | A-02 | \(Q_\infty\) | Option B approved in the review | Decision recorded; detailed rationale must be reconciled with the source specification |
-| A-03 | Lax-Commutation (LC) | Withdraw the original axiom as ill-typed under current signatures; retain LC as an open hypothesis; investigate a separate candidate using `LIFT_KAPPA_S` | Approved; original LC is not an axiom |
+| A-03 | Lax-Commutation (LC) | Withdraw the original axiom as ill-typed under current signatures; prove the separate `LIFT_KAPPA_S` candidate under the approved lax preorder (see `A03-LC-CANDIDATE.md`) | Original LC is not an axiom; candidate proved as a proposition |
 | A-04 | `nf_merge` | Monotone OR for `mid_flags`; current operation supplies `last_pol`; differing origins combine into ordered `Composite` | Approved design; algebraic laws remain open |
 | A-05 | Congruence | Use a canonical bounded representation of `Origin` in the projected normal form, rather than retaining an unbounded full composition tree | Approved architectural direction; representation and proof remain open |
 | A-06 | `REACT_KAPPA` at \(k=0\) | Operation is undefined / rejected at zero level | Approved normative requirement |
@@ -68,20 +68,19 @@ that formula.
 
 ### 3.2 Separate candidate for investigation
 
-The following is a candidate only:
+The separate statement, with `a, p` in mode `S` and both liftable, is:
 
 \[
-\overline\kappa(\overline{op}(a,p))
+\overline\kappa(\mathrm{COPY\_GEN}(a,p))
 \preceq_{lax}
-\overline{op}(\widehat\kappa_S(a),\widehat\kappa_S(p)).
+\mathrm{COMPOSE\_OO}(\widehat\kappa_S(a),\widehat\kappa_S(p)).
 \]
 
-It may be well-typed if the declared signatures support
-\(\widehat\kappa_S:S\rightharpoonup O\) and
-\(\overline{op}:O\times O\to O\). Its validity still depends on the
-preconditions of the partial lift, the definition of the lax preorder, and the
-semantics of the resulting normal forms. It is **not** an accepted axiom or a
-proved property.
+The approved preorder is `x ≼lax y` iff `has_collapse(x)` implies `has_collapse(y)`,
+`d_eff(x) <= d_eff(y)`, and `mid_flags(x)` is a componentwise subset of `mid_flags(y)`.
+
+The statement is **proved** for every `k` in `A03-LC-CANDIDATE.md`. It is a
+proposition about these two operations, not a revival of the original axiom.
 
 ## 4. A-04 — `nf_merge` approved design
 
@@ -221,7 +220,7 @@ be described as a completed formal audit:
 | PO-03 | `nf_merge` determinism | Unambiguous field-level definition and deterministic implementation |
 | PO-04 | Origin canonicalization | Defined bounded representation, canonical form, and order-preservation proof/tests |
 | PO-05 | Congruence | Proof or exhaustive finite model check for each operation, including partial-operation definedness |
-| PO-06 | LC candidate | Define `can_lift`, lax preorder, and prove or refute the `LIFT_KAPPA_S` candidate |
+| PO-06 | LC candidate (discharged, see `A03-LC-CANDIDATE.md`) | Define `can_lift`, lax preorder, and prove or refute the `LIFT_KAPPA_S` candidate |
 | PO-07 | AP | A well-typed witness showing non-commutativity under the chosen equivalence |
 | PO-08 | NA | A well-typed witness showing non-associativity under the chosen equivalence |
 | PO-09 | Collapse/reactivation | Verify evidence preservation and all `REACT_KAPPA` preconditions, especially at `k=0` |
@@ -235,7 +234,7 @@ Phase A may be marked **formally complete** only when:
 - all operator signatures and partial-operation preconditions are explicit;
 - A-01 and A-02 are fully documented;
 - the A-03 original LC axiom is absent from the active axiom set, and the lift-based
-  candidate is clearly marked as a hypothesis;
+  candidate is marked as a hypothesis or has a recorded proof;
 - `nf_merge` and bounded `Origin` canonicalization are fully specified;
 - congruence is proved or its failure is documented with a counterexample;
 - AP and NA have valid witnesses or are withdrawn/reformulated;
@@ -266,6 +265,6 @@ The following are test requirements, not implementation code:
 Phase A has a set of approved design decisions, but it is **not yet a completed
 formal audit**. In particular, A-05 congruence remains unproved, A-04's
 `Origin` canonicalization remains underspecified, and the lift-based LC
-candidate remains an open hypothesis. Passing tests can establish
+candidate is proved under the approved lax preorder. Passing tests can establish
 implementation-level evidence for tested cases; they do not replace the
 mathematical proof obligations above.

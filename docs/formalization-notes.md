@@ -16,7 +16,7 @@ This repository distinguishes the supplied Qₖ specification from executable be
 - The full quotient construction `Q_k = M / ≡_k` as a mathematical object.
 - Congruence over arbitrary finite expression trees.
 - General proofs of polar asymmetry (AP) and non-associativity (NA).
-- A formal lax preorder and proof of lax-comutation (LC).
+- The original lax-commutation (LC) axiom, which is ill-typed. A lift-based variant is proved in [`A03-LC-CANDIDATE.md`](A03-LC-CANDIDATE.md).
 - A complete equivalence between the Python policy gate and every axiom/table row in the specification.
 
 ## LC typing issue to resolve
