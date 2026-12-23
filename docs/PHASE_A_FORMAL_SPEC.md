@@ -67,8 +67,8 @@ its raw depth. `preview` is one example of data that the projection does not kee
 | A-01 | \(Q_0\) | Option B: one universal projection; no three-element claim (section 1.1) | Approved |
 | A-02 | \(Q_\infty\) | Option B: \(Q_\infty\) is a quotient of \(M\), not asserted isomorphic to \(M\) (section 1.2) | Approved |
 | A-03 | Lax-Commutation (LC) | Withdraw the original axiom as ill-typed under current signatures; prove the separate `LIFT_KAPPA_S` candidate under the approved lax preorder (see `A03-LC-CANDIDATE.md`) | Original LC is not an axiom; candidate proved as a proposition |
-| A-04 | `nf_merge` | Monotone OR for `mid_flags`; current operation supplies `last_pol`; differing origins combine into ordered `Composite` | Approved design; algebraic laws remain open |
-| A-05 | Congruence | Use a canonical bounded representation of `Origin` in the projected normal form, rather than retaining an unbounded full composition tree | Approved architectural direction; representation remains open; congruence proved for the reference kernel |
+| A-04 | `nf_merge` | Monotone OR for `mid_flags`; current operation supplies `last_pol`; differing origins combine into ordered `Composite` | Approved; rules in `A04-NF-MERGE-ORIGIN.md` |
+| A-05 | Congruence | Use a canonical bounded representation of `Origin` in the projected normal form, rather than retaining an unbounded full composition tree | Approved; congruence proved for the reference kernel |
 | A-06 | `REACT_KAPPA` at \(k=0\) | Operation is undefined / rejected at zero level | Approved normative requirement |
 | A-07 | Depth | Keep raw depth independent of \(k\); define effective depth as \(\min(d_{raw},k)\) | Approved specification decision |
 
@@ -137,10 +137,8 @@ Requirements:
 3. **Last operation:** `last_pol` records the current operation, not a symmetric merge of operand values.
 4. **Ordered provenance:** when operand origins differ, their combination preserves operand order. In particular, `Composite(A,B)` and `Composite(B,A)` are distinct unless a separately specified equivalence proves otherwise.
 
-The following are deliberately unresolved: the exact identity rule for equal
-origins; whether nested composites are retained or flattened; the canonical
-encoding of composites; and whether any associativity, idempotence, or
-congruence law holds. No such law may be assumed from the design alone.
+The identity, nesting and encoding rules are fixed in `A04-NF-MERGE-ORIGIN.md`:
+no idempotence, no flattening, NFC-normalized atom labels.
 
 ## 5. A-05 — Congruence and bounded canonical Origin
 
@@ -240,8 +238,7 @@ are respectively 4 and 8, while `d_raw` remains 12 in both cases.
 
 ## 8. Consolidated proof obligations
 
-The following obligations remain open and must be discharged before Phase A can
-be described as a completed formal audit:
+The status of each obligation is recorded in the table below.
 
 | ID | Obligation | Minimum evidence required |
 |---|---|---|
@@ -253,9 +250,9 @@ be described as a completed formal audit:
 | PO-06 | LC candidate (discharged, see `A03-LC-CANDIDATE.md`) | Define `can_lift`, lax preorder, and prove or refute the `LIFT_KAPPA_S` candidate |
 | PO-07 | AP (witness recorded, see `A04-AP-NA-WITNESSES.md`) | A well-typed witness showing non-commutativity under the chosen equivalence |
 | PO-08 | NA (witness recorded, see `A04-AP-NA-WITNESSES.md`) | A well-typed witness showing non-associativity under the chosen equivalence |
-| PO-09 | Collapse/reactivation | Verify evidence preservation and all `REACT_KAPPA` preconditions, especially at `k=0` |
-| PO-10 | Depth projection | Prove the five A-07 properties and verify raw-depth preservation in transitions |
-| PO-11 | Implementation conformance | Differential/property-based tests against the normative transition specification |
+| PO-09 | Collapse/reactivation (recorded, see `PO-09-10-11.md`) | Verify evidence preservation and all `REACT_KAPPA` preconditions, especially at `k=0` |
+| PO-10 | Depth projection (recorded, see `PO-09-10-11.md`) | Prove the five A-07 properties and verify raw-depth preservation in transitions |
+| PO-11 | Implementation conformance (recorded, see `PO-09-10-11.md`) | Differential/property-based tests against the normative transition specification |
 
 ## 9. Acceptance criteria for Phase A
 
@@ -292,9 +289,7 @@ The following are test requirements, not implementation code:
 
 ## 11. Current conclusion
 
-Phase A has a set of approved design decisions, but it is **not yet a completed
-formal audit**. In particular, A-05 congruence is proved only for the reference Python kernel, A-04's
-`Origin` canonicalization remains underspecified, and the lift-based LC
-candidate is proved under the approved lax preorder. Passing tests can establish
-implementation-level evidence for tested cases; they do not replace the
-mathematical proof obligations above.
+The acceptance criteria of section 9 are met **for the reference Python
+kernel**. This does not cover the policy gate as an algebra, and the C library
+is checked only by differential tests. The CUDA and Metal backends are behind
+and are excluded. Proofs are written arguments, not machine-checked.

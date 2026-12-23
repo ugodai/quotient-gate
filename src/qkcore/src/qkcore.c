@@ -307,6 +307,10 @@ void qk_validate_and_apply_transition(
     qk_sigma_t out_sigma = QK_SIGMA_S;
     const char *pol_label = "";
     int64_t d_raw = 0;
+    if ((req->op == QK_OP_COLLAPSE_K || req->op == QK_OP_LIFT_KAPPA_S) &&
+        a->invariant.d_kappa_raw == INT64_MAX) {
+        make_block(out, QK_REASON_INVALID_COLLAPSE_DEPTH); return;
+    }
     bool has_collapse = false;
 
     if ((req->op == QK_OP_COLLAPSE_K || req->op == QK_OP_LIFT_KAPPA_S) && p) {
