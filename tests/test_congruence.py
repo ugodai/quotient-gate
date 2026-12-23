@@ -11,6 +11,12 @@ from qk_rag_integrity import (
 
 UNARY = ("COLLAPSE_K", "LIFT_KAPPA_S")
 BINARY = ("COPY_GEN", "SUBJECTIVIZE", "OBJECTIFY", "COMPOSE_OO", "REACT_KAPPA")
+PARAMETERS = (
+    {},
+    {"lift_explicit": True, "has_primary_citation": True},
+    {"shifted_applied": True},
+    {"lax_shift_conflict": True},
+)
 
 
 def states(k):
@@ -27,14 +33,15 @@ def states(k):
         )
 
 
+@pytest.mark.parametrize("parameters", PARAMETERS)
 @pytest.mark.parametrize("k", range(4))
 @pytest.mark.parametrize("op", UNARY + BINARY)
-def test_equivalent_inputs_give_equivalent_results(k, op):
+def test_equivalent_inputs_give_equivalent_results(k, op, parameters):
     nodes = [(node, compute_rho_k_hash(node)) for node in states(k)]
     patients = [(None, None)] if op in UNARY else nodes
     seen = {}
     for (agent, a_key), (patient, p_key) in itertools.product(nodes, patients):
-        result = validate_and_apply_transition(TransitionRequest("t", k, op, agent, patient), "out")
+        result = validate_and_apply_transition(TransitionRequest("t", k, op, agent, patient, **parameters), "out")
         outcome = result.computed_rho_k_hash  # empty when undefined
         assert seen.setdefault((a_key, p_key), outcome) == outcome
 

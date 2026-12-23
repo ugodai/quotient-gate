@@ -68,7 +68,7 @@ its raw depth. `preview` is one example of data that the projection does not kee
 | A-02 | \(Q_\infty\) | Option B: \(Q_\infty\) is a quotient of \(M\), not asserted isomorphic to \(M\) (section 1.2) | Approved |
 | A-03 | Lax-Commutation (LC) | Withdraw the original axiom as ill-typed under current signatures; prove the separate `LIFT_KAPPA_S` candidate under the approved lax preorder (see `A03-LC-CANDIDATE.md`) | Original LC is not an axiom; candidate proved as a proposition |
 | A-04 | `nf_merge` | Monotone OR for `mid_flags`; current operation supplies `last_pol`; differing origins combine into ordered `Composite` | Approved design; algebraic laws remain open |
-| A-05 | Congruence | Use a canonical bounded representation of `Origin` in the projected normal form, rather than retaining an unbounded full composition tree | Approved architectural direction; representation and proof remain open |
+| A-05 | Congruence | Use a canonical bounded representation of `Origin` in the projected normal form, rather than retaining an unbounded full composition tree | Approved architectural direction; representation remains open; congruence proved for the reference kernel |
 | A-06 | `REACT_KAPPA` at \(k=0\) | Operation is undefined / rejected at zero level | Approved normative requirement |
 | A-07 | Depth | Keep raw depth independent of \(k\); define effective depth as \(\min(d_{raw},k)\) | Approved specification decision |
 
@@ -249,7 +249,7 @@ be described as a completed formal audit:
 | PO-02 | Type correctness (recorded, see `PO-02-SIGNATURES.md`) | A complete signature table and type-check of every operator and axiom/candidate |
 | PO-03 | `nf_merge` determinism | Unambiguous field-level definition and deterministic implementation |
 | PO-04 | Origin canonicalization | Defined bounded representation, canonical form, and order-preservation proof/tests |
-| PO-05 | Congruence | Proof or exhaustive finite model check for each operation, including partial-operation definedness |
+| PO-05 | Congruence (proved for the reference kernel, see `A05-CONGRUENCE-PROOF.md`) | Proof or exhaustive finite model check for each operation, including partial-operation definedness |
 | PO-06 | LC candidate (discharged, see `A03-LC-CANDIDATE.md`) | Define `can_lift`, lax preorder, and prove or refute the `LIFT_KAPPA_S` candidate |
 | PO-07 | AP (witness recorded, see `A04-AP-NA-WITNESSES.md`) | A well-typed witness showing non-commutativity under the chosen equivalence |
 | PO-08 | NA (witness recorded, see `A04-AP-NA-WITNESSES.md`) | A well-typed witness showing non-associativity under the chosen equivalence |
@@ -293,7 +293,7 @@ The following are test requirements, not implementation code:
 ## 11. Current conclusion
 
 Phase A has a set of approved design decisions, but it is **not yet a completed
-formal audit**. In particular, A-05 congruence remains unproved, A-04's
+formal audit**. In particular, A-05 congruence is proved only for the reference Python kernel, A-04's
 `Origin` canonicalization remains underspecified, and the lift-based LC
 candidate is proved under the approved lax preorder. Passing tests can establish
 implementation-level evidence for tested cases; they do not replace the
