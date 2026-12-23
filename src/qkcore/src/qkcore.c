@@ -234,6 +234,14 @@ static qk_mid_flags_t merge_mid_flags(
     return out;
 }
 
+/* The Subject label is the first preview item of origin_pol, if marked. */
+static const char *subject_of(const qk_provenance_node_t *node) {
+    if (!node) return NULL;
+    const qk_origin_t *o = &node->invariant.nf.origin_pol;
+    if (!o->valid || o->preview_len == 0 || strncmp(o->preview[0].data, "subject:", 8) != 0) return NULL;
+    return o->preview[0].data;
+}
+
 static void make_block(qk_gate_decision_t *out, uint32_t mask) {
     memset(out, 0, sizeof(*out));
     out->verdict = QK_VERDICT_BLOCK;
@@ -396,6 +404,12 @@ void qk_validate_and_apply_transition(
         requires_nli = true;
     }
 
+    const char *a_subject = subject_of(a);
+    const char *p_subject = subject_of(p);
+    if (a_subject && p_subject && strcmp(a_subject, p_subject) != 0) {
+        make_block(out, QK_REASON_SUBJECT_ORIGIN_CONFLICT); return;
+    }
+
     qk_origin_t a_origin = a->invariant.nf.origin_pol;
     if (!a_origin.valid) {
         if (qk_origin_atom(ctx, pol_label, &a_origin) != 0) {
@@ -405,7 +419,10 @@ void qk_validate_and_apply_transition(
 
     qk_origin_t origin = a_origin;
     if (p && p->invariant.nf.origin_pol.valid) {
-        if (qk_origin_compose(ctx, &a_origin, &p->invariant.nf.origin_pol, &origin) != 0) {
+        /* The Subject goes left so that its label stays first in the preview. */
+        const qk_origin_t *left = &a_origin, *right = &p->invariant.nf.origin_pol;
+        if (p_subject && !a_subject) { left = right; right = &a_origin; }
+        if (qk_origin_compose(ctx, left, right, &origin) != 0) {
             make_block(out, QK_REASON_ORIGIN_OVERFLOW); return;
         }
     }

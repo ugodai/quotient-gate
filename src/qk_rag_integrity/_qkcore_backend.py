@@ -97,7 +97,7 @@ def try_validate(req: v.TransitionRequest, output_node_id: str):
         "INVALID_SIGMA_OBJECTIFY INVALID_SIGMA_COMPOSE_OO OO_COMPOSITION_DRIFT_RISK "
         "REACT_KAPPA_FORBIDDEN_AT_K0 INVALID_SIGMA_REACT_KAPPA "
         "REACT_KAPPA_REQUIRES_COLLAPSED_PATIENT REACT_KAPPA_ACL_INVALID LAX_SHIFT_DETECTED "
-        "UNKNOWN_OP ORIGIN_OVERFLOW HASH_BACKEND_ERROR"
+        "UNKNOWN_OP ORIGIN_OVERFLOW HASH_BACKEND_ERROR SUBJECT_ORIGIN_CONFLICT"
     ).split()
     reasons = [name for i, name in enumerate(names) if d.reason_mask >> i & 1]
     node = None

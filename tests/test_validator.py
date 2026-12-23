@@ -1,4 +1,5 @@
 import hashlib
+from dataclasses import replace
 
 from qk_rag_integrity import (
     Invariant, MidFlags, NormalForm, Origin, ProvenanceNode, TransitionRequest,
@@ -171,3 +172,40 @@ def test_origin_composition_respects_semantic_equality_of_children():
     other = Origin.atom("other")
     assert Origin.compose(original, other) == Origin.compose(equivalent, other)
     assert Origin.compose(other, original) == Origin.compose(other, equivalent)
+
+
+def marked(sigma, label, **kwargs):
+    base = node(sigma, **kwargs)
+    return replace(base, invariant=replace(base.invariant, nf=NormalForm(label)))
+
+
+def test_subject_label_stays_first_in_every_descendant():
+    def run(op, *operands):
+        return validate_and_apply_transition(
+            TransitionRequest("trace-1", 1, op, *operands), op
+        ).output_node
+
+    subject = marked("S", "subject:alice")
+    copy = run("COPY_GEN", subject, node("S"))
+    collapsed = run("COLLAPSE_K", copy)
+    children = [
+        copy,
+        collapsed,
+        run("COMPOSE_OO", node("O"), collapsed),
+        run("COMPOSE_OO", collapsed, node("O")),
+        run("OBJECTIFY", node("O"), subject),
+        run("SUBJECTIVIZE", node("S"), collapsed),
+    ]
+    for child in children:
+        assert child.invariant.nf.origin_pol.preview[0] == "subject:alice"
+
+
+def test_two_different_subjects_are_blocked():
+    result = validate_and_apply_transition(
+        TransitionRequest(
+            "trace-1", 1, "COPY_GEN", marked("S", "subject:alice"), marked("S", "subject:bob")
+        ),
+        "mixed",
+    )
+    assert result.verdict == "block"
+    assert result.reasons == ["SUBJECT_ORIGIN_CONFLICT"]

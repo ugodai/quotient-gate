@@ -124,6 +124,17 @@ class GateDecision:
     computed_rho_k_hash: str = ""
 
 
+SUBJECT_PREFIX = "subject:"
+
+
+def _subject_of(node: Optional[ProvenanceNode]) -> Optional[str]:
+    """Return the Subject label: the first preview item of origin_pol, if marked."""
+    origin = node.invariant.nf.origin_pol if node is not None else None
+    if isinstance(origin, Origin) and origin.preview and origin.preview[0].startswith(SUBJECT_PREFIX):
+        return origin.preview[0]
+    return None
+
+
 def compute_rho_k_hash(node: ProvenanceNode) -> str:
     """Hash the canonical, k-truncated structural projection rho_k(node)."""
     d_eff = min(node.invariant.d_kappa_raw, node.k_level)
@@ -278,6 +289,10 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
         warn("LAX_SHIFT_DETECTED")
         requires_nli = True
 
+    a_subject, p_subject = _subject_of(a), _subject_of(p)
+    if a_subject and p_subject and a_subject != p_subject:
+        return block("SUBJECT_ORIGIN_CONFLICT")
+
     a_origin = a.invariant.nf.origin_pol
     if a_origin is None:
         a_origin = Origin.atom(pol_label)
@@ -290,7 +305,11 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
     else:
         if isinstance(p_origin, str):
             p_origin = Origin.atom(p_origin)
-        origin = Origin.compose(a_origin, p_origin)
+        # The Subject goes left so that its label stays first in the preview.
+        if p_subject and not a_subject:
+            origin = Origin.compose(p_origin, a_origin)
+        else:
+            origin = Origin.compose(a_origin, p_origin)
 
     mid_flags = _merge_mid_flags(
         a.invariant.nf.mid_flags,
