@@ -101,6 +101,8 @@ class QkTransitionRequest(ctypes.Structure):
         ("shifted_applied", ctypes.c_bool),
         ("has_primary_citation", ctypes.c_bool),
         ("lax_shift_conflict", ctypes.c_bool),
+        ("has_depth_threshold", ctypes.c_bool),
+        ("depth_threshold", ctypes.c_int64),
     ]
 
 
@@ -261,6 +263,7 @@ class QkCoreBridge:
         shifted_applied: bool = False,
         has_primary_citation: bool = False,
         lax_shift_conflict: bool = False,
+        depth_threshold: Optional[int] = None,
     ) -> QkGateDecision:
         req = QkTransitionRequest()
         _set_fixed_str(req, "trace_id", trace_id, QKCORE_MAX_ID_LEN)
@@ -272,6 +275,8 @@ class QkCoreBridge:
         req.shifted_applied = shifted_applied
         req.has_primary_citation = has_primary_citation
         req.lax_shift_conflict = lax_shift_conflict
+        req.has_depth_threshold = depth_threshold is not None
+        req.depth_threshold = depth_threshold or 0
 
         dec = QkGateDecision()
         self.lib.qk_validate_and_apply_transition(

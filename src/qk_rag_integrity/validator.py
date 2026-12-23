@@ -128,6 +128,8 @@ class TransitionRequest:
     shifted_applied: bool = False
     has_primary_citation: bool = False
     lax_shift_conflict: bool = False
+    # Gate policy: warn when an input's raw depth reaches this value. Needs k >= threshold.
+    depth_threshold: Optional[int] = None
 
 
 @dataclass
@@ -231,6 +233,14 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
     if a.invariant.d_kappa_raw < 0 or (p is not None and p.invariant.d_kappa_raw < 0):
         return block("INVALID_COLLAPSE_DEPTH")
 
+    tau = req.depth_threshold
+    if tau is not None:
+        if tau < 0:
+            return block("INVALID_DEPTH_THRESHOLD")
+        # Above k, equivalent states could get different decisions.
+        if tau > req.k_level:
+            return block("DEPTH_THRESHOLD_ABOVE_K")
+
     if req.op in ("COLLAPSE_K", "LIFT_KAPPA_S") and p is not None:
         return block("UNEXPECTED_PATIENT")
 
@@ -301,6 +311,10 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
 
     if req.lax_shift_conflict:
         warn("LAX_SHIFT_DETECTED")
+        requires_nli = True
+
+    if tau is not None and any(n.invariant.d_kappa_raw >= tau for n in (a, p) if n is not None):
+        warn("DEPTH_THRESHOLD_REACHED")
         requires_nli = True
 
     # source_ids are inherited by every child, so a Subject is never lost.

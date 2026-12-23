@@ -51,7 +51,8 @@ def requests(draw):
     elif patient_mode is None:
         patient = None
     flags = [draw(st.booleans()) for _ in range(4)]
-    return TransitionRequest("t", k, op, agent, patient, *flags)
+    tau = draw(st.sampled_from([None, None, -1, 0, 1, k, k + 1]))
+    return TransitionRequest("t", k, op, agent, patient, *flags, depth_threshold=tau)
 
 
 def model(r):
@@ -59,6 +60,9 @@ def model(r):
     a, p = r.agent, r.patient
     agent_mode, patient_mode, result_mode, pol = TABLE[r.op]
     operands = [a] if p is None else [a, p]
+    tau = r.depth_threshold
+    if tau is not None and not 0 <= tau <= r.k_level:
+        return None
     subjects = {s for n in operands for s in n.source_ids if s.startswith("subject:")}
     if not all(n.acl_valid for n in operands) or len(subjects) > 1:
         return None
@@ -107,10 +111,13 @@ def model_gate(r, result):
         ("COLLAPSED_PATIENT_WITHOUT_PRIMARY_CITATION", uncited),
         ("OO_COMPOSITION_DRIFT_RISK", r.op == "COMPOSE_OO"),
         ("LAX_SHIFT_DETECTED", r.lax_shift_conflict),
+        ("DEPTH_THRESHOLD_REACHED", r.depth_threshold is not None and any(
+            n.invariant.d_kappa_raw >= r.depth_threshold for n in (a, p) if n)),
     ) if applies]
     nli = (
         r.op in ("OBJECTIFY", "COMPOSE_OO", "REACT_KAPPA") or r.lax_shift_conflict or uncited
         or (r.op == "COPY_GEN" and min(result[2], r.k_level) >= 1)
+        or "DEPTH_THRESHOLD_REACHED" in warnings
     )
     sources = a.source_ids + (p.source_ids if p else ())
     content = f"{a.content_sha256}:{r.op}" + (f":{p.content_sha256}" if p else "")

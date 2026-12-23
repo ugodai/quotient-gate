@@ -313,6 +313,16 @@ void qk_validate_and_apply_transition(
     }
     bool has_collapse = false;
 
+    if (req->has_depth_threshold) {
+        if (req->depth_threshold < 0) {
+            make_block(out, QK_REASON_INVALID_DEPTH_THRESHOLD); return;
+        }
+        /* Above k, equivalent states could get different decisions. */
+        if (req->depth_threshold > req->k_level) {
+            make_block(out, QK_REASON_DEPTH_THRESHOLD_ABOVE_K); return;
+        }
+    }
+
     if ((req->op == QK_OP_COLLAPSE_K || req->op == QK_OP_LIFT_KAPPA_S) && p) {
         make_block(out, QK_REASON_UNEXPECTED_PATIENT); return;
     }
@@ -419,6 +429,14 @@ void qk_validate_and_apply_transition(
     if (req->lax_shift_conflict) {
         verdict = QK_VERDICT_WARN;
         reasons |= QK_REASON_LAX_SHIFT_DETECTED;
+        requires_nli = true;
+    }
+
+    if (req->has_depth_threshold &&
+        (a->invariant.d_kappa_raw >= req->depth_threshold ||
+         (p && p->invariant.d_kappa_raw >= req->depth_threshold))) {
+        verdict = QK_VERDICT_WARN;
+        reasons |= QK_REASON_DEPTH_THRESHOLD_REACHED;
         requires_nli = true;
     }
 

@@ -68,7 +68,10 @@ typedef enum {
     QK_REASON_ORIGIN_OVERFLOW = 1u << 24,
     QK_REASON_HASH_BACKEND_ERROR = 1u << 25,
     QK_REASON_SUBJECT_CONFLICT = 1u << 26,
-    QK_REASON_UNEXPECTED_PATIENT = 1u << 27
+    QK_REASON_UNEXPECTED_PATIENT = 1u << 27,
+    QK_REASON_DEPTH_THRESHOLD_REACHED = 1u << 28,
+    QK_REASON_INVALID_DEPTH_THRESHOLD = 1u << 29,
+    QK_REASON_DEPTH_THRESHOLD_ABOVE_K = 1u << 30
 } qk_reason_mask_t;
 
 typedef struct {
@@ -125,6 +128,8 @@ typedef struct {
     bool shifted_applied;
     bool has_primary_citation;
     bool lax_shift_conflict;
+    bool has_depth_threshold;
+    int64_t depth_threshold;
 } qk_transition_request_t;
 
 typedef struct {

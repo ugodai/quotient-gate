@@ -45,6 +45,7 @@ def try_validate(req: v.TransitionRequest, output_node_id: str):
     if not (
         output_node_id and _fits(output_node_id) and _fits(req.trace_id)
         and abs(req.k_level) < _INT_LIMIT
+        and (req.depth_threshold is None or abs(req.depth_threshold) < _INT_LIMIT)
         and all(map(_supported, nodes))
         # qkcore drops sources beyond 64.
         and len({s for n in nodes for s in n.source_ids}) <= 64
@@ -79,6 +80,7 @@ def try_validate(req: v.TransitionRequest, output_node_id: str):
         output_node_id=output_node_id, lift_explicit=req.lift_explicit,
         shifted_applied=req.shifted_applied, has_primary_citation=req.has_primary_citation,
         lax_shift_conflict=req.lax_shift_conflict,
+        depth_threshold=req.depth_threshold,
     )
     # Reason names in bit order, which matches the Python append order.
     names = (
@@ -90,7 +92,8 @@ def try_validate(req: v.TransitionRequest, output_node_id: str):
         "INVALID_SIGMA_OBJECTIFY INVALID_SIGMA_COMPOSE_OO OO_COMPOSITION_DRIFT_RISK "
         "REACT_KAPPA_FORBIDDEN_AT_K0 INVALID_SIGMA_REACT_KAPPA "
         "REACT_KAPPA_REQUIRES_COLLAPSED_PATIENT RESERVED_21 LAX_SHIFT_DETECTED "
-        "UNKNOWN_OP ORIGIN_OVERFLOW HASH_BACKEND_ERROR SUBJECT_CONFLICT UNEXPECTED_PATIENT"
+        "UNKNOWN_OP ORIGIN_OVERFLOW HASH_BACKEND_ERROR SUBJECT_CONFLICT UNEXPECTED_PATIENT DEPTH_THRESHOLD_REACHED INVALID_DEPTH_THRESHOLD "
+        "DEPTH_THRESHOLD_ABOVE_K"
     ).split()
     reasons = [name for i, name in enumerate(names) if d.reason_mask >> i & 1]
     node = None

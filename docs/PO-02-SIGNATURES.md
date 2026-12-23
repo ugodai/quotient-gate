@@ -46,6 +46,9 @@
 | `COLLAPSED_PATIENT_WITHOUT_PRIMARY_CITATION` | `SUBJECTIVIZE`, пацієнт колапсований, `has_primary_citation = false` |
 | `OO_COMPOSITION_DRIFT_RISK` | `COMPOSE_OO` |
 | `LAX_SHIFT_DETECTED` | `lax_shift_conflict` |
+| `DEPTH_THRESHOLD_REACHED` | задано `depth_threshold = τ` і сира глибина хоч одного входу `≥ τ`; вимагає NLI |
+
+`τ < 0` відхиляється (`INVALID_DEPTH_THRESHOLD`), як і `τ > k` (`DEPTH_THRESHOLD_ABOVE_K`).
 
 `requires_nli_check` істинний для `block`, `OBJECTIFY`, `COMPOSE_OO`, `REACT_KAPPA`, за `lax_shift_conflict`, за попередження про цитування та для `COPY_GEN` з `d_eff ≥ 1`.
 

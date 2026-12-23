@@ -207,6 +207,23 @@ theorem non_associativity (k : Nat) :
       proj k (ooc k (atomO "A") (ooc k (atomO "B") (atomO "C"))) := by
   simp [ooc, apply, atomO, composeOO, outOrigin, tree, proj]
 
+/-! ## Depth threshold -/
+
+/-- If `k ≥ τ`, states with equal saturated depth agree on the warning. -/
+theorem threshold_sound {k τ d e : Nat} (hk : τ ≤ k) (h : min d k = min e k) :
+    τ ≤ d ↔ τ ≤ e := by omega
+
+/-- If `k < τ`, depths `k` and `τ` are equivalent but disagree. -/
+theorem threshold_necessary {k τ : Nat} (hk : k < τ) :
+    min k k = min τ k ∧ ¬ τ ≤ k ∧ τ ≤ τ := by omega
+
+/-- Depths that differ below `τ` are separated after some number of deepening steps. -/
+theorem threshold_separates {τ d e : Nat} (h : min d τ < min e τ) :
+    ∃ n, ¬ τ ≤ d + n ∧ τ ≤ e + n := ⟨τ - e, by omega, by omega⟩
+
+#print axioms threshold_sound
+#print axioms threshold_necessary
+#print axioms threshold_separates
 #print axioms congruence
 #print axioms monotone_binary
 #print axioms monotone_unary
