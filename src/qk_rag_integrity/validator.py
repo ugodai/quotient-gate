@@ -31,12 +31,15 @@ class Origin:
     preview: tuple[str, ...] = ()
 
     PREVIEW_LIMIT = 4
+    MAX_LEAF_COUNT = 2**64 - 1
 
     def __post_init__(self) -> None:
         if len(self.digest) != 64 or any(c not in "0123456789abcdef" for c in self.digest):
             raise ValueError("origin digest must be a lowercase SHA-256 hex digest")
         if self.leaf_count < 1:
             raise ValueError("origin leaf_count must be >= 1")
+        if self.leaf_count > self.MAX_LEAF_COUNT:
+            raise ValueError("origin leaf_count exceeds 64 bits")
         if len(self.preview) > self.PREVIEW_LIMIT:
             raise ValueError("origin preview exceeds fixed bound")
         if any(not isinstance(item, str) or not item for item in self.preview):
@@ -305,6 +308,8 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
     else:
         if isinstance(p_origin, str):
             p_origin = Origin.atom(p_origin)
+        if a_origin.leaf_count + p_origin.leaf_count > Origin.MAX_LEAF_COUNT:
+            return block("ORIGIN_OVERFLOW")
         origin = Origin.compose(a_origin, p_origin)
 
     mid_flags = _merge_mid_flags(

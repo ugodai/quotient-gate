@@ -247,8 +247,8 @@ be described as a completed formal audit:
 |---|---|---|
 | PO-01 | A-01 / A-02 semantics (recorded, see sections 1.1 and 1.2) | Definitions in the spec and matching tests |
 | PO-02 | Type correctness (recorded, see `PO-02-SIGNATURES.md`) | A complete signature table and type-check of every operator and axiom/candidate |
-| PO-03 | `nf_merge` determinism | Unambiguous field-level definition and deterministic implementation |
-| PO-04 | Origin canonicalization | Defined bounded representation, canonical form, and order-preservation proof/tests |
+| PO-03 | `nf_merge` determinism (recorded, see `A04-NF-MERGE-ORIGIN.md`; awaiting approval) | Unambiguous field-level definition and deterministic implementation |
+| PO-04 | Origin canonicalization (recorded, see `A04-NF-MERGE-ORIGIN.md`; awaiting approval) | Defined bounded representation, canonical form, and order-preservation proof/tests |
 | PO-05 | Congruence (proved for the reference kernel, see `A05-CONGRUENCE-PROOF.md`) | Proof or exhaustive finite model check for each operation, including partial-operation definedness |
 | PO-06 | LC candidate (discharged, see `A03-LC-CANDIDATE.md`) | Define `can_lift`, lax preorder, and prove or refute the `LIFT_KAPPA_S` candidate |
 | PO-07 | AP (witness recorded, see `A04-AP-NA-WITNESSES.md`) | A well-typed witness showing non-commutativity under the chosen equivalence |

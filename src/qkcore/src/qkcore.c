@@ -102,6 +102,7 @@ int qk_origin_atom(const qk_core_ctx_t *ctx, const char *label, qk_origin_t *out
 int qk_origin_compose(const qk_core_ctx_t *ctx, const qk_origin_t *left, const qk_origin_t *right, qk_origin_t *out) {
     if (!ctx || !ctx->sha256 || !left || !right || !out) return -1;
     if (!left->valid || !right->valid) return -1;
+    if (left->leaf_count > UINT64_MAX - right->leaf_count) return -1;
 
     uint8_t l_bin[QKCORE_SHA256_BIN_LEN];
     uint8_t r_bin[QKCORE_SHA256_BIN_LEN];
