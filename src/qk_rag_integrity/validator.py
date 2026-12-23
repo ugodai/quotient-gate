@@ -107,6 +107,15 @@ class ProvenanceNode:
     source_ids: tuple[str, ...] = ()
     acl_valid: bool = True
 
+    def __post_init__(self) -> None:
+        # Canonically equivalent spellings (NFC, NFD) name the same source or Subject.
+        object.__setattr__(
+            self, "source_ids",
+            tuple(
+                unicodedata.normalize("NFC", s) if isinstance(s, str) else s for s in self.source_ids
+            ),
+        )
+
 
 @dataclass(frozen=True)
 class TransitionRequest:

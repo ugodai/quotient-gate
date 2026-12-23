@@ -236,7 +236,7 @@ class QkCoreBridge:
 
         node.source_count = len(source_ids)
         for i, src in enumerate(source_ids):
-            node.source_ids[i] = make_label(src)
+            node.source_ids[i] = make_label(unicodedata.normalize("NFC", src))
 
         node.invariant.has_collapse = has_collapse
         node.invariant.d_kappa_raw = d_kappa_raw

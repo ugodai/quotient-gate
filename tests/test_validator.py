@@ -235,3 +235,14 @@ def test_reactivation_still_checks_both_acls(agent_acl, patient_acl):
         node("S", acl=agent_acl), node("O", collapse=True, depth=1, acl=patient_acl),
     )
     assert validate_and_apply_transition(request, "x").reasons == ["ACL_INVALID"]
+
+
+def test_source_ids_are_nfc_normalized():
+    composed, decomposed = "subject:Jos\u00e9", "subject:Jose\u0301"
+    request = TransitionRequest(
+        "trace-1", 1, "COPY_GEN",
+        node("S", sources=(composed, "src-1")), node("S", sources=(decomposed, "src-2")),
+    )
+    result = validate_and_apply_transition(request, "copy")
+    assert result.verdict == "allow"
+    assert result.output_node.source_ids == (composed, "src-1", "src-2")
