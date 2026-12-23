@@ -324,13 +324,18 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
 
     merged_sources = tuple(dict.fromkeys(a.source_ids + (p.source_ids if p else ())))
 
+    # Binary operations commit to both contents; unary hashes are unchanged.
+    content = f"{a.content_sha256}:{req.op}"
+    if p is not None:
+        content += f":{p.content_sha256}"
+
     out_node = ProvenanceNode(
         node_id=output_node_id,
         trace_id=req.trace_id,
         k_level=req.k_level,
         sigma=out_sigma,
         invariant=out_inv,
-        content_sha256=hashlib.sha256(f"{a.content_sha256}:{req.op}".encode()).hexdigest(),
+        content_sha256=hashlib.sha256(content.encode()).hexdigest(),
         source_ids=merged_sources,
         acl_valid=a.acl_valid and (p.acl_valid if p else True),
     )

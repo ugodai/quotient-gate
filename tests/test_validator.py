@@ -206,3 +206,21 @@ def test_subject_alone_is_not_a_document_source():
         TransitionRequest("trace-1", 1, "COLLAPSE_K", node("K", sources=("subject:alice",))), "x"
     )
     assert result.reasons == ["MISSING_OR_INVALID_SOURCE_IDS"]
+
+
+def test_content_hash_commits_to_the_patient():
+    def content(patient_text):
+        patient = replace(node("O"), content_sha256=hashlib.sha256(patient_text).hexdigest())
+        request = TransitionRequest("trace-1", 1, "COMPOSE_OO", node("O"), patient)
+        return validate_and_apply_transition(request, "out").output_node.content_sha256
+
+    assert content(b"first") != content(b"second")
+
+
+def test_unary_content_hash_is_unchanged():
+    agent = node("K")
+    result = validate_and_apply_transition(
+        TransitionRequest("trace-1", 1, "COLLAPSE_K", agent), "out"
+    )
+    expected = hashlib.sha256(f"{agent.content_sha256}:COLLAPSE_K".encode()).hexdigest()
+    assert result.output_node.content_sha256 == expected

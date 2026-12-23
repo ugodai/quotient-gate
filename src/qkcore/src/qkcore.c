@@ -478,8 +478,10 @@ void qk_validate_and_apply_transition(
     }
     out_node.source_count = s_cnt;
 
-    char c_payload[QKCORE_SHA256_HEX_LEN + 1u + 32u];
-    int cw = snprintf(c_payload, sizeof(c_payload), "%s:%s", a->content_sha256, qk_op_name(req->op));
+    /* Binary operations commit to both contents; unary hashes are unchanged. */
+    char c_payload[2u * QKCORE_SHA256_HEX_LEN + 34u];
+    int cw = snprintf(c_payload, sizeof(c_payload), "%s:%s%s%s", a->content_sha256, qk_op_name(req->op),
+                      p ? ":" : "", p ? p->content_sha256 : "");
     if (cw < 0 || (size_t)cw >= sizeof(c_payload) ||
         run_sha256_hex(ctx, (const uint8_t *)c_payload, (size_t)cw, out_node.content_sha256) != 0) {
         make_block(out, QK_REASON_HASH_BACKEND_ERROR); return;
