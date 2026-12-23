@@ -134,17 +134,17 @@ def _make_hashlib_callback() -> tuple[SHA256Callback, Callable]:
     return cb, _sha256_cb
 
 
-def _set_fixed_str(buf, value: str, max_len: int) -> None:
+def _set_fixed_str(struct, field: str, value: str, max_len: int) -> None:
+    # Assign through the struct: reading a c_char array field returns a copy.
     encoded = value.encode("utf-8")
     if len(encoded) >= max_len:
         raise ValueError(f"String exceeds {max_len - 1} bytes: {value!r}")
-    ctypes.memset(buf, 0, max_len)
-    ctypes.memmove(buf, encoded, len(encoded))
+    setattr(struct, field, encoded)
 
 
 def make_label(text: str) -> QkLabel:
     lbl = QkLabel()
-    _set_fixed_str(lbl.data, text, QKCORE_MAX_LABEL_LEN)
+    _set_fixed_str(lbl, "data", text, QKCORE_MAX_LABEL_LEN)
     lbl.len = len(text.encode("utf-8"))
     return lbl
 
@@ -225,11 +225,11 @@ class QkCoreBridge:
         mid_flags: tuple[bool, bool, bool] = (False, False, False),
     ) -> QkProvenanceNode:
         node = QkProvenanceNode()
-        _set_fixed_str(node.node_id, node_id, QKCORE_MAX_ID_LEN)
-        _set_fixed_str(node.trace_id, trace_id, QKCORE_MAX_ID_LEN)
+        _set_fixed_str(node, "node_id", node_id, QKCORE_MAX_ID_LEN)
+        _set_fixed_str(node, "trace_id", trace_id, QKCORE_MAX_ID_LEN)
         node.k_level = k_level
         node.sigma = SIGMA_MAP[sigma]
-        _set_fixed_str(node.content_sha256, content_sha256, QKCORE_SHA256_HEX_LEN + 1)
+        _set_fixed_str(node, "content_sha256", content_sha256, QKCORE_SHA256_HEX_LEN + 1)
         node.acl_valid = acl_valid
 
         node.source_count = len(source_ids)
@@ -261,7 +261,7 @@ class QkCoreBridge:
         lax_shift_conflict: bool = False,
     ) -> QkGateDecision:
         req = QkTransitionRequest()
-        _set_fixed_str(req.trace_id, trace_id, QKCORE_MAX_ID_LEN)
+        _set_fixed_str(req, "trace_id", trace_id, QKCORE_MAX_ID_LEN)
         req.k_level = k_level
         req.op = OP_MAP[op]
         req.agent = ctypes.pointer(agent)

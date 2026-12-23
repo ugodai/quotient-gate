@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import hashlib
 import json
+import os
 from typing import Literal, Optional, Union
 
 Sigma = Literal["S", "K", "O"]
@@ -155,7 +156,21 @@ def _merge_mid_flags(
 
 
 def validate_and_apply_transition(req: TransitionRequest, output_node_id: str) -> GateDecision:
-    """Validate a Qₖ transition and construct its output node."""
+    """Validate a Qₖ transition and construct its output node.
+
+    Uses qkcore when QKCORE_LIB names its shared library. Inputs that qkcore
+    cannot represent exactly are handled by the Python implementation.
+    """
+    if os.environ.get("QKCORE_LIB"):
+        from . import _qkcore_backend
+
+        decision = _qkcore_backend.try_validate(req, output_node_id)
+        if decision is not None:
+            return decision
+    return _validate_python(req, output_node_id)
+
+
+def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecision:
     reasons: list[str] = []
     verdict: Verdict = "allow"
     requires_nli = False
