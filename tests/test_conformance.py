@@ -28,7 +28,7 @@ def nodes(sigma, k):
     return st.builds(
         lambda mode, collapsed, depth, flags, origin, sources, acl: ProvenanceNode(
             "n", "t", k, mode, Invariant(collapsed, depth, NormalForm(origin, MidFlags(*flags))),
-            hashlib.sha256(b"x").hexdigest(), sources, acl,
+            hashlib.sha256(sources[0].encode() if sources else b"").hexdigest(), sources, acl,
         ),
         sigma, st.booleans(), depths, st.tuples(*[st.booleans()] * 3),
         st.sampled_from([None, "A", "B"]),
@@ -93,6 +93,39 @@ def model(r):
     )
 
 
+def model_gate(r, result):
+    """Verdict, NLI flag, warnings, sources and content hash of the gate."""
+    if result is None:
+        return ("block", True, None)
+    a, p = r.agent, r.patient
+    uncited = (
+        r.op == "SUBJECTIVIZE" and p.invariant.has_collapse and not r.has_primary_citation
+    )
+    warnings = [name for name, applies in (
+        ("EXPLICIT_LIFT_WITHOUT_SK_COPY",
+         r.op == "LIFT_KAPPA_S" and not a.invariant.nf.mid_flags.has_sk_copy),
+        ("COLLAPSED_PATIENT_WITHOUT_PRIMARY_CITATION", uncited),
+        ("OO_COMPOSITION_DRIFT_RISK", r.op == "COMPOSE_OO"),
+        ("LAX_SHIFT_DETECTED", r.lax_shift_conflict),
+    ) if applies]
+    nli = (
+        r.op in ("OBJECTIFY", "COMPOSE_OO", "REACT_KAPPA") or r.lax_shift_conflict or uncited
+        or (r.op == "COPY_GEN" and min(result[2], r.k_level) >= 1)
+    )
+    sources = a.source_ids + (p.source_ids if p else ())
+    content = f"{a.content_sha256}:{r.op}" + (f":{p.content_sha256}" if p else "")
+    return (
+        "warn" if warnings else "allow", nli,
+        (warnings, tuple(dict.fromkeys(sources)), hashlib.sha256(content.encode()).hexdigest()),
+    )
+
+
+def observed_gate(decision):
+    node = decision.output_node
+    details = None if node is None else (decision.reasons, node.source_ids, node.content_sha256)
+    return (decision.verdict, decision.requires_nli_check, details)
+
+
 def observed(decision):
     node = decision.output_node
     if node is None:
@@ -108,7 +141,10 @@ def observed(decision):
 @settings(max_examples=2000, deadline=None)
 @given(requests())
 def test_validator_matches_the_model(request_):
-    assert observed(validate_and_apply_transition(request_, "out")) == model(request_)
+    decision = validate_and_apply_transition(request_, "out")
+    expected = model(request_)
+    assert observed(decision) == expected
+    assert observed_gate(decision) == model_gate(request_, expected)
 
 
 @pytest.mark.skipif(not os.environ.get("QKCORE_LIB"), reason="QKCORE_LIB is not set")

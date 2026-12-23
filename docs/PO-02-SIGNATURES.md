@@ -35,3 +35,18 @@
 ## Відкриті зауваження
 
 1. Узагальнене `op` з вихідного документа **не визначається лише режимами**: пару `(S, O)` мають і `SUBJECTIVIZE`, і `REACT_KAPPA`. Тому запис `op(a, p)` чи `Φ_a(x)` потребує назви операції.
+
+## Спостережуваний результат гейта
+
+Невизначена або відхилена операція: `block`, без вихідного вузла. Інакше вердикт `warn`, якщо є хоч одне попередження, і `allow` — якщо немає.
+
+| Попередження (у такому порядку) | Умова |
+|---|---|
+| `EXPLICIT_LIFT_WITHOUT_SK_COPY` | `LIFT_KAPPA_S` без `has_sk_copy` |
+| `COLLAPSED_PATIENT_WITHOUT_PRIMARY_CITATION` | `SUBJECTIVIZE`, пацієнт колапсований, `has_primary_citation = false` |
+| `OO_COMPOSITION_DRIFT_RISK` | `COMPOSE_OO` |
+| `LAX_SHIFT_DETECTED` | `lax_shift_conflict` |
+
+`requires_nli_check` істинний для `block`, `OBJECTIFY`, `COMPOSE_OO`, `REACT_KAPPA`, за `lax_shift_conflict`, за попередження про цитування та для `COPY_GEN` з `d_eff ≥ 1`.
+
+`source_ids` результату: джерела агента, потім пацієнта, без повторів і в тому самому порядку.
