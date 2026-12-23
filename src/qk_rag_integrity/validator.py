@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 import os
+import unicodedata
 from typing import Literal, Optional, Union
 
 Sigma = Literal["S", "K", "O"]
@@ -57,6 +58,8 @@ class Origin:
     def atom(cls, label: str) -> "Origin":
         if not label:
             raise ValueError("origin label must be non-empty")
+        # Canonically equivalent spellings (NFC, NFD) name the same origin.
+        label = unicodedata.normalize("NFC", label)
         digest = hashlib.sha256(b"qk-origin-atom-v1\0" + label.encode("utf-8")).hexdigest()
         return cls(digest=digest, leaf_count=1, preview=(label,))
 

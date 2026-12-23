@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import unicodedata
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
@@ -187,7 +188,8 @@ class QkCoreBridge:
 
     def origin_atom(self, label: str) -> QkOrigin:
         out = QkOrigin()
-        rc = self.lib.qk_origin_atom(ctypes.byref(self.ctx), label.encode("utf-8"), ctypes.byref(out))
+        data = unicodedata.normalize("NFC", label).encode("utf-8")
+        rc = self.lib.qk_origin_atom(ctypes.byref(self.ctx), data, ctypes.byref(out))
         if rc != 0:
             raise RuntimeError(f"qk_origin_atom failed: {rc}")
         return out

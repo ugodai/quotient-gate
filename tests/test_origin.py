@@ -30,3 +30,11 @@ def test_leaf_count_overflow_is_blocked():
     assert node.invariant.nf.origin_pol.leaf_count == 2**63
     result = compose_with_itself(node)
     assert (result.verdict, result.reasons) == ("block", ["ORIGIN_OVERFLOW"])
+
+
+def test_atom_labels_are_nfc_normalized():
+    composed, decomposed = "caf\u00e9", "cafe\u0301"
+    assert composed != decomposed
+    assert Origin.atom(composed) == Origin.atom(decomposed)
+    assert Origin.atom(decomposed).preview == (composed,)
+    assert NormalForm(decomposed).origin_pol == Origin.atom(composed)
