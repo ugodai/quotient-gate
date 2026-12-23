@@ -400,9 +400,6 @@ void qk_validate_and_apply_transition(
             if (!p->invariant.has_collapse) {
                 make_block(out, QK_REASON_REACT_KAPPA_REQUIRES_COLLAPSED_PATIENT); return;
             }
-            if (!p->acl_valid || !a->acl_valid) {
-                make_block(out, QK_REASON_REACT_KAPPA_ACL_INVALID); return;
-            }
             out_sigma = QK_SIGMA_S;
             pol_label = "REACT_KAPPA";
             d_raw = a->invariant.d_kappa_raw > p->invariant.d_kappa_raw ? a->invariant.d_kappa_raw : p->invariant.d_kappa_raw;

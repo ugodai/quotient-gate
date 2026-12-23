@@ -277,8 +277,6 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
             return block("INVALID_SIGMA_REACT_KAPPA")
         if not p.invariant.has_collapse:
             return block("REACT_KAPPA_REQUIRES_COLLAPSED_PATIENT")
-        if not p.acl_valid or not a.acl_valid:
-            return block("REACT_KAPPA_ACL_INVALID")
         out_sigma, pol_label = "S", "REACT_KAPPA"
         d_raw, has_collapse = max(a.invariant.d_kappa_raw, p.invariant.d_kappa_raw), True
         requires_nli = True

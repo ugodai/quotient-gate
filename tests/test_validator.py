@@ -1,6 +1,8 @@
 import hashlib
 from dataclasses import replace
 
+import pytest
+
 from qk_rag_integrity import (
     Invariant, MidFlags, NormalForm, Origin, ProvenanceNode, TransitionRequest,
     compute_rho_k_hash, validate_and_apply_transition,
@@ -224,3 +226,12 @@ def test_unary_content_hash_is_unchanged():
     )
     expected = hashlib.sha256(f"{agent.content_sha256}:COLLAPSE_K".encode()).hexdigest()
     assert result.output_node.content_sha256 == expected
+
+
+@pytest.mark.parametrize("agent_acl, patient_acl", [(False, True), (True, False)])
+def test_reactivation_still_checks_both_acls(agent_acl, patient_acl):
+    request = TransitionRequest(
+        "trace-1", 1, "REACT_KAPPA",
+        node("S", acl=agent_acl), node("O", collapse=True, depth=1, acl=patient_acl),
+    )
+    assert validate_and_apply_transition(request, "x").reasons == ["ACL_INVALID"]
