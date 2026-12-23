@@ -246,7 +246,7 @@ be described as a completed formal audit:
 | ID | Obligation | Minimum evidence required |
 |---|---|---|
 | PO-01 | A-01 / A-02 semantics (recorded, see sections 1.1 and 1.2) | Definitions in the spec and matching tests |
-| PO-02 | Type correctness | A complete signature table and type-check of every operator and axiom/candidate |
+| PO-02 | Type correctness (recorded, see `PO-02-SIGNATURES.md`) | A complete signature table and type-check of every operator and axiom/candidate |
 | PO-03 | `nf_merge` determinism | Unambiguous field-level definition and deterministic implementation |
 | PO-04 | Origin canonicalization | Defined bounded representation, canonical form, and order-preservation proof/tests |
 | PO-05 | Congruence | Proof or exhaustive finite model check for each operation, including partial-operation definedness |
