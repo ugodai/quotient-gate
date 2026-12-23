@@ -8,7 +8,13 @@ This is a deterministic structural policy gate for RAG and multi-agent pipelines
 
 ## Status
 
-Early research / prototype (`0.1.0`). The Python transition validator and synthetic A/B harness are executable. The algebraic specification is preserved in [`docs/qk-factor-algebra-source.md`](docs/qk-factor-algebra-source.md)[span_1](start_span)[span_1](end_span). Some algebraic laws are specification goals and are **not yet established by the current implementation**; see [formalization notes](docs/formalization-notes.md)[span_2](start_span)[span_2](end_span).
+Early research / prototype (`0.1.0`).
+
+- The Python transition validator is the default implementation; the synthetic A/B harness is in [`benchmarks/run_ab.py`](benchmarks/run_ab.py).
+- The `qkcore` C library (CPU) is an optional backend. Inputs it cannot represent exactly are handled by Python. The CUDA and Metal backends are not covered by the Python tests.
+- **Subject invariant:** an `origin_pol` label starting with `subject:` stays first in `origin_pol.preview` of every node the validator derives from it. Mixing two different subjects is blocked with `SUBJECT_ORIGIN_CONFLICT`. Nodes are not signed, so only trusted code should assign `subject:` labels.
+
+The algebraic specification is preserved in [`docs/qk-factor-algebra-source.md`](docs/qk-factor-algebra-source.md). Some algebraic laws are specification goals and are **not yet established by the current implementation**; see [formalization notes](docs/formalization-notes.md).
 
 ## Algebraic model (Lax Quotient Trace Algebra)
 
@@ -26,9 +32,25 @@ For origin-term canonicalization and unresolved algebraic obligations, see [`doc
 
 ## Install
 
+Requires Python 3.10 or newer.
+
 ```bash
 python -m pip install -e '.[test]'
+python -m pytest
 ```
+
+### Optional C backend
+
+Requires CMake 3.20 or newer and a C11 compiler. The commands below were checked on Linux.
+
+```bash
+cmake -S src/qkcore -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+export QKCORE_LIB="$PWD/build/libqkcore_cpu_shared.so"
+python -m pytest
+```
+
+Use an editable install (`-e`): the backend loads its wrapper from `src/qkcore/python`. Rebuild the library after updating the C sources. Unset `QKCORE_LIB` to return to pure Python.
 
 ## License
 
