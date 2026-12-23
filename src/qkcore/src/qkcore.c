@@ -234,12 +234,31 @@ static qk_mid_flags_t merge_mid_flags(
     return out;
 }
 
-/* The Subject label is the first preview item of origin_pol, if marked. */
-static const char *subject_of(const qk_provenance_node_t *node) {
-    if (!node) return NULL;
-    const qk_origin_t *o = &node->invariant.nf.origin_pol;
-    if (!o->valid || o->preview_len == 0 || strncmp(o->preview[0].data, "subject:", 8) != 0) return NULL;
-    return o->preview[0].data;
+/* A source ID with the "subject:" prefix names a Subject, not a document. */
+static bool is_subject(const qk_label_t *id) {
+    return strncmp(id->data, "subject:", 8) == 0;
+}
+
+static bool has_document_source(const qk_provenance_node_t *node) {
+    for (size_t i = 0; i < node->source_count; ++i) {
+        if (!is_subject(&node->source_ids[i])) return true;
+    }
+    return false;
+}
+
+static bool subjects_conflict(const qk_provenance_node_t *a, const qk_provenance_node_t *p) {
+    const qk_provenance_node_t *nodes[2] = {a, p};
+    const char *seen = NULL;
+    for (size_t n = 0; n < 2; ++n) {
+        if (!nodes[n]) continue;
+        for (size_t i = 0; i < nodes[n]->source_count && i < QKCORE_MAX_SOURCES; ++i) {
+            const qk_label_t *id = &nodes[n]->source_ids[i];
+            if (!is_subject(id)) continue;
+            if (seen && strcmp(seen, id->data) != 0) return true;
+            seen = id->data;
+        }
+    }
+    return false;
 }
 
 static void make_block(qk_gate_decision_t *out, uint32_t mask) {
@@ -277,7 +296,7 @@ void qk_validate_and_apply_transition(
     if (!qk_is_valid_sha256_hex(a->content_sha256) || (p && !qk_is_valid_sha256_hex(p->content_sha256))) {
         make_block(out, QK_REASON_INVALID_CONTENT_SHA256); return;
     }
-    if (!validate_sources(a, true) || (p && !validate_sources(p, false))) {
+    if (!validate_sources(a, true) || !has_document_source(a) || (p && !validate_sources(p, false))) {
         make_block(out, QK_REASON_MISSING_OR_INVALID_SOURCE_IDS); return;
     }
     if (!a->acl_valid || (p && !p->acl_valid)) {
@@ -404,10 +423,8 @@ void qk_validate_and_apply_transition(
         requires_nli = true;
     }
 
-    const char *a_subject = subject_of(a);
-    const char *p_subject = subject_of(p);
-    if (a_subject && p_subject && strcmp(a_subject, p_subject) != 0) {
-        make_block(out, QK_REASON_SUBJECT_ORIGIN_CONFLICT); return;
+    if (subjects_conflict(a, p)) {
+        make_block(out, QK_REASON_SUBJECT_CONFLICT); return;
     }
 
     qk_origin_t a_origin = a->invariant.nf.origin_pol;
@@ -419,10 +436,7 @@ void qk_validate_and_apply_transition(
 
     qk_origin_t origin = a_origin;
     if (p && p->invariant.nf.origin_pol.valid) {
-        /* The Subject goes left so that its label stays first in the preview. */
-        const qk_origin_t *left = &a_origin, *right = &p->invariant.nf.origin_pol;
-        if (p_subject && !a_subject) { left = right; right = &a_origin; }
-        if (qk_origin_compose(ctx, left, right, &origin) != 0) {
+        if (qk_origin_compose(ctx, &a_origin, &p->invariant.nf.origin_pol, &origin) != 0) {
             make_block(out, QK_REASON_ORIGIN_OVERFLOW); return;
         }
     }

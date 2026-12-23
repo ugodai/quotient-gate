@@ -124,15 +124,8 @@ class GateDecision:
     computed_rho_k_hash: str = ""
 
 
+# A source ID with this prefix names a Subject, not a document.
 SUBJECT_PREFIX = "subject:"
-
-
-def _subject_of(node: Optional[ProvenanceNode]) -> Optional[str]:
-    """Return the Subject label: the first preview item of origin_pol, if marked."""
-    origin = node.invariant.nf.origin_pol if node is not None else None
-    if isinstance(origin, Origin) and origin.preview and origin.preview[0].startswith(SUBJECT_PREFIX):
-        return origin.preview[0]
-    return None
 
 
 def compute_rho_k_hash(node: ProvenanceNode) -> str:
@@ -209,7 +202,7 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
     digest_re = __import__("re").compile(r"^[a-f0-9]{64}$")
     if not digest_re.fullmatch(a.content_sha256) or (p is not None and not digest_re.fullmatch(p.content_sha256)):
         return block("INVALID_CONTENT_SHA256")
-    if not a.source_ids or any(not source_id for source_id in a.source_ids):
+    if all(s.startswith(SUBJECT_PREFIX) for s in a.source_ids) or any(not source_id for source_id in a.source_ids):
         return block("MISSING_OR_INVALID_SOURCE_IDS")
     if p is not None and any(not source_id for source_id in p.source_ids):
         return block("MISSING_OR_INVALID_SOURCE_IDS")
@@ -289,9 +282,10 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
         warn("LAX_SHIFT_DETECTED")
         requires_nli = True
 
-    a_subject, p_subject = _subject_of(a), _subject_of(p)
-    if a_subject and p_subject and a_subject != p_subject:
-        return block("SUBJECT_ORIGIN_CONFLICT")
+    # source_ids are inherited by every child, so a Subject is never lost.
+    sources = a.source_ids + (p.source_ids if p else ())
+    if len({s for s in sources if s.startswith(SUBJECT_PREFIX)}) > 1:
+        return block("SUBJECT_CONFLICT")
 
     a_origin = a.invariant.nf.origin_pol
     if a_origin is None:
@@ -305,11 +299,7 @@ def _validate_python(req: TransitionRequest, output_node_id: str) -> GateDecisio
     else:
         if isinstance(p_origin, str):
             p_origin = Origin.atom(p_origin)
-        # The Subject goes left so that its label stays first in the preview.
-        if p_subject and not a_subject:
-            origin = Origin.compose(p_origin, a_origin)
-        else:
-            origin = Origin.compose(a_origin, p_origin)
+        origin = Origin.compose(a_origin, p_origin)
 
     mid_flags = _merge_mid_flags(
         a.invariant.nf.mid_flags,

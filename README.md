@@ -12,7 +12,7 @@ Early research / prototype (`0.1.0`).
 
 - The Python transition validator is the default implementation; the synthetic A/B harness is in [`benchmarks/run_ab.py`](benchmarks/run_ab.py).
 - The `qkcore` C library (CPU) is an optional backend. Inputs it cannot represent exactly are handled by Python. The CUDA and Metal backends are not covered by the Python tests.
-- **Subject invariant:** an `origin_pol` label starting with `subject:` stays first in `origin_pol.preview` of every node the validator derives from it. Mixing two different subjects is blocked with `SUBJECT_ORIGIN_CONFLICT`. Nodes are not signed, so only trusted code should assign `subject:` labels.
+- **Subject invariant:** a source ID starting with `subject:` is inherited by every node the validator derives. Mixing two different subjects is blocked with `SUBJECT_CONFLICT`, and a subject ID alone does not count as a source. This is a gate rule, not part of the algebra: source IDs are not in the `rho_k` hash. Nodes are not signed, so only trusted code should assign `subject:` IDs.
 
 The algebraic specification is preserved in [`docs/qk-factor-algebra-source.md`](docs/qk-factor-algebra-source.md). Some algebraic laws are specification goals and are **not yet established by the current implementation**; see [formalization notes](docs/formalization-notes.md).
 

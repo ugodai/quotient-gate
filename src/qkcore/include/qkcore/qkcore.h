@@ -67,7 +67,7 @@ typedef enum {
     QK_REASON_UNKNOWN_OP = 1u << 23,
     QK_REASON_ORIGIN_OVERFLOW = 1u << 24,
     QK_REASON_HASH_BACKEND_ERROR = 1u << 25,
-    QK_REASON_SUBJECT_ORIGIN_CONFLICT = 1u << 26
+    QK_REASON_SUBJECT_CONFLICT = 1u << 26
 } qk_reason_mask_t;
 
 typedef struct {
