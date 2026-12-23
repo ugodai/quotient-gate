@@ -167,3 +167,7 @@ def test_origin_composition_respects_semantic_equality_of_children():
         digest=original.digest,
         leaf_count=original.leaf_count,
         preview=("alternate preview",),
+    )
+    other = Origin.atom("other")
+    assert Origin.compose(original, other) == Origin.compose(equivalent, other)
+    assert Origin.compose(other, original) == Origin.compose(other, equivalent)
