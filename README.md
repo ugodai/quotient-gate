@@ -1,5 +1,8 @@
 # Qₖ RAG Integrity
 
+Please check out new revision of this project:
+https://github.com/ugodai/structa
+
 **Provenance-aware validation and algebraic integrity for RAG pipelines.**
 
 This is a deterministic structural policy gate for RAG and multi-agent pipelines. It tracks provenance modes (**S**ubject, **K**opy, **O**bject), bounded collapse depth, normal-form flags, source lineage, ACL validity, and risky transitions. It is designed to complement semantic checks such as NLI or LLM-as-a-judge—not replace them.
